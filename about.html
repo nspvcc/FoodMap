@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Про проєкт - FoodMap</title>
+    <title>Про проєкт — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/menu.js"></script>
 </head>
 <body>
     <header>
         <a class="logo" href="index.html">
-            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="220">
+            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="180">
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Відкрити меню">
             <span></span>
@@ -20,41 +20,90 @@
         <nav id="main-nav" class="site-nav" aria-label="Головна навігація">
             <ul>
                 <li><a href="index.html">Головна</a></li>
-                <li><a href="search.html">Результати пошуку</a></li>
-                <li><a href="restaurant.html">Сторінка закладу</a></li>
+                <li><a href="search.html">Пошук</a></li>
+                <li><a href="restaurant.html">Заклад</a></li>
                 <li><a href="about.html" aria-current="page">Про проєкт</a></li>
                 <li><a href="contacts.html">Контакти</a></li>
             </ul>
         </nav>
+        <div class="header-actions">
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
+            <a class="nav-login-pill" href="login.html">Увійти</a>
+        </div>
     </header>
 
     <main>
         <div class="about-section">
-            <h1>Про вебсервіс FoodMap</h1>
-            <p><strong>FoodMap</strong> — це інноваційний сервіс для пошуку кафе та ресторанів Києва за конкретними стравами.</p>
+            <div class="page-header">
+                <h1>Про вебсервіс FoodMap</h1>
+                <p><strong>FoodMap</strong> — це сучасний сервіс для пошуку кафе та ресторанів Києва не за назвою закладу, а за конкретною стравою, яку хочеться з'їсти саме зараз.</p>
+            </div>
 
-            <section>
-                <h2>Як це працює</h2>
-                <ol>
-                    <li>Вводите у пошук назву бажаної страви.</li>
-                    <li>Обираєте район Києва або надаєте доступ до геолокації.</li>
-                    <li>Отримуєте список закладів, де ця страва є в меню.</li>
-                </ol>
-            </section>
+            <div class="about-grid">
+                <section class="about-card">
+                    <h2>Як це працює</h2>
+                    <ol>
+                        <li>Вводите у пошук назву бажаної страви.</li>
+                        <li>Обираєте район Києва, кухню та комфортний бюджет.</li>
+                        <li>Отримуєте добірку закладів із цінами, рейтингом та обраним.</li>
+                    </ol>
+                </section>
 
-            <section>
-                <h2>Для кого створений сервіс?</h2>
-                <ul>
-                    <li>Для студентів та молоді, які шукають швидкий перекус.</li>
-                    <li>Для компаній друзів з різними гастрономічними смаками.</li>
-                    <li>Для туристів, які хочуть скуштувати місцеві страви поблизу.</li>
-                </ul>
+                <section class="about-card">
+                    <h2>Для кого створений сервіс?</h2>
+                    <ul>
+                        <li>Для студентів та молоді, які шукають смачний і швидкий обід.</li>
+                        <li>Для компаній друзів із різними гастрономічними вподобаннями.</li>
+                        <li>Для гостей Києва, які хочуть скуштувати локальну кухню поруч.</li>
+                    </ul>
+                </section>
+            </div>
+
+            <section class="accordion-box">
+                <div class="accordion-header">
+                    <div>
+                        <h2>Плани розвитку платформи</h2>
+                        <p class="no-margin">Дізнайтеся, які функції з'являться у наступних версіях FoodMap.</p>
+                    </div>
+                    <button type="button" class="accordion-toggle" aria-expanded="false" aria-controls="about-more-content">Показати більше</button>
+                </div>
+                <div id="about-more-content" class="accordion-content" hidden>
+                    <p class="no-margin">У наступних оновленнях FoodMap планується інтерактивна карта Києва з геолокацією, фільтри для веганських і безглютенових страв, а також фото-відгуки відвідувачів.</p>
+                </div>
             </section>
         </div>
     </main>
 
     <footer>
-        <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="logo" href="index.html">
+                    <img src="images/logo.png" alt="Логотип FoodMap" width="150">
+                </a>
+                <p>Знайди місце у Києві, де є саме те, що хочеться з'їсти. Пошук ресторанів за стравами, бюджетом і рейтингом.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Навігація</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="search.html">Пошук закладів</a></li>
+                    <li><a href="about.html">Про проєкт</a></li>
+                    <li><a href="contacts.html">Контакти</a></li>
+                    <li><a href="login.html">Вхід адміністратора</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Контакти</h3>
+                <p>Email: <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
+                <p>Локація: Київ, Україна</p>
+                <p>Команда: Малащенко Я. А., Петрашевич А. О.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        </div>
     </footer>
+
+    <script src="./js/main.js"></script>
 </body>
 </html>

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FoodMap - Головна сторінка</title>
+    <title>FoodMap — Пошук закладів Києва за стравами</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/menu.js"></script>
     <script src="js/validation.js" defer></script>
@@ -11,7 +11,7 @@
 <body>
     <header>
         <a class="logo" href="index.html">
-            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="220">
+            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="180">
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Відкрити меню">
             <span></span>
@@ -21,49 +21,250 @@
         <nav id="main-nav" class="site-nav" aria-label="Головна навігація">
             <ul>
                 <li><a href="index.html" aria-current="page">Головна</a></li>
-                <li><a href="search.html">Результати пошуку</a></li>
-                <li><a href="restaurant.html">Сторінка закладу</a></li>
+                <li><a href="search.html">Пошук</a></li>
+                <li><a href="restaurant.html">Заклад</a></li>
                 <li><a href="about.html">Про проєкт</a></li>
                 <li><a href="contacts.html">Контакти</a></li>
             </ul>
         </nav>
+        <div class="header-actions">
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
+            <a class="nav-login-pill" href="login.html">Увійти</a>
+        </div>
     </header>
 
     <main>
         <section class="hero-section">
-            <h1>Знайди місце, де є саме те, що хочеться з'їсти</h1>
-            <p>Введіть бажані страви, і ми покажемо заклади Києва, де вони є в меню.</p>
+            <div class="hero-content">
+                <div class="hero-badge"><svg class="icon icon-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> Київ • Пошук ресторанів за стравами</div>
+                <h1>Знайди місце, де є <span>саме те</span>, що хочеться з'їсти</h1>
+                <p class="hero-subtitle">Введіть улюблену страву та район Києва — ми миттєво підберемо заклади з актуальними цінами та рейтингом.</p>
 
-            <form action="search.html" method="GET" class="search-form needs-validation">
-                <div class="form-group">
-                    <label for="dish-input">Що ви хочете з'їсти?</label>
-                    <input type="text" id="dish-input" name="dish" placeholder="Наприклад: борщ, піца, суші" minlength="2" required>
+                <form action="search.html" method="GET" class="search-form needs-validation">
+                    <div class="form-group">
+                        <label for="dish-input">Що ви хочете з'їсти?</label>
+                        <input type="text" id="dish-input" name="dish" placeholder="Наприклад: борщ, піца, вареники" minlength="2" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="location-select">Район Києва</label>
+                        <select id="location-select" name="location">
+                            <option value="any">Будь-який район</option>
+                            <option value="holosiivskyi">Голосіївський</option>
+                            <option value="darnytskyi">Дарницький</option>
+                            <option value="desnianskyi">Деснянський</option>
+                            <option value="dniprovskyi">Дніпровський</option>
+                            <option value="obolonskyi">Оболонський</option>
+                            <option value="pecherskyi">Печерський</option>
+                            <option value="podilskyi">Подільський</option>
+                            <option value="sviatoshynskyi">Святошинський</option>
+                            <option value="solomianskyi">Солом'янський</option>
+                            <option value="shevchenkivskyi">Шевченківський</option>
+                        </select>
+                    </div>
+
+                    <button type="submit"><svg class="icon icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg><span>Знайти заклади</span></button>
+                </form>
+
+                <div class="quick-chips" role="group" aria-label="Популярні запити">
+                    <span class="quick-chips-label">Популярне:</span>
+                    <button type="button" class="chip-btn" data-dish="борщ">Борщ</button>
+                    <button type="button" class="chip-btn" data-dish="піца">Піца</button>
+                    <button type="button" class="chip-btn" data-dish="вареники">Вареники</button>
+                    <button type="button" class="chip-btn" data-dish="паста">Паста</button>
+                    <button type="button" class="chip-btn" data-dish="салат">Салат</button>
                 </div>
+            </div>
+        </section>
 
-                <div class="form-group">
-                    <label for="location-select">Оберіть район:</label>
-                    <select id="location-select" name="location">
-                        <option value="any">Будь-який район</option>
-                        <option value="holosiivskyi">Голосіївський</option>
-                        <option value="darnytskyi">Дарницький</option>
-                        <option value="desnianskyi">Деснянський</option>
-                        <option value="dniprovskyi">Дніпровський</option>
-                        <option value="obolonskyi">Оболонський</option>
-                        <option value="pecherskyi">Печерський</option>
-                        <option value="podilskyi">Подільський</option>
-                        <option value="sviatoshynskyi">Святошинський</option>
-                        <option value="solomianskyi">Солом'янський</option>
-                        <option value="shevchenkivskyi">Шевченківський</option>
-                    </select>
+        <section class="bento-metrics" aria-label="Переваги сервісу">
+            <div class="bento-tile">
+                <span class="bento-icon-wrap"><svg class="icon icon-feature" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg></span>
+                <div>
+                    <strong>10 районів Києва</strong>
+                    <span>Знаходьте заклади з потрібною стравою поруч із домом чи навчанням.</span>
                 </div>
+            </div>
+            <div class="bento-tile">
+                <span class="bento-icon-wrap"><svg class="icon icon-feature" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/></svg></span>
+                <div>
+                    <strong>Прозорий бюджет</strong>
+                    <span>Фільтруйте меню за точною ціною страви ще до візиту в ресторан.</span>
+                </div>
+            </div>
+            <div class="bento-tile">
+                <span class="bento-icon-wrap"><svg class="icon icon-feature" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+                <div>
+                    <strong>Швидкий вибір</strong>
+                    <span>Миттєвий перегляд меню, сортування за рейтингом і власний список обраного.</span>
+                </div>
+            </div>
+        </section>
 
-                <button type="submit">Знайти заклади</button>
-            </form>
+        <section aria-label="Популярні категорії страв">
+            <div class="section-header">
+                <h2>Обирайте за настроєм</h2>
+                <a href="search.html">Увесь каталог <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+            <div class="category-strip">
+                <a class="category-card" href="search.html?dish=%D0%B1%D0%BE%D1%80%D1%89">
+                    <img class="category-thumb" src="images/dish-puzata.jpg" alt="Борщ" loading="lazy">
+                    <div>
+                        <strong>Борщ</strong>
+                        <small>від 95 ₴</small>
+                    </div>
+                </a>
+                <a class="category-card" href="search.html?dish=%D0%BF%D1%96%D1%86%D0%B0">
+                    <img class="category-thumb" src="images/dish-gastrofamily.jpg" alt="Піца" loading="lazy">
+                    <div>
+                        <strong>Піца</strong>
+                        <small>від 145 ₴</small>
+                    </div>
+                </a>
+                <a class="category-card" href="search.html?dish=%D0%BF%D0%B0%D1%81%D1%82%D0%B0">
+                    <img class="category-thumb" src="images/dish-nemarket.jpg" alt="Паста" loading="lazy">
+                    <div>
+                        <strong>Паста</strong>
+                        <small>від 185 ₴</small>
+                    </div>
+                </a>
+                <a class="category-card" href="search.html?dish=%D0%BC%D0%BE%D1%80%D0%B5%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%B8">
+                    <img class="category-thumb" src="images/dish-chornomorka.jpg" alt="Морепродукти" loading="lazy">
+                    <div>
+                        <strong>Морепродукти</strong>
+                        <small>від 190 ₴</small>
+                    </div>
+                </a>
+                <a class="category-card" href="search.html?dish=%D0%B2%D0%B0%D1%80%D0%B5%D0%BD%D0%B8%D0%BA%D0%B8">
+                    <img class="category-thumb" src="images/dish-pervak.jpg" alt="Українська кухня" loading="lazy">
+                    <div>
+                        <strong>Українська</strong>
+                        <small>від 110 ₴</small>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section>
+            <div class="section-header">
+                <h2>Популярні заклади Києва</h2>
+                <a href="search.html">Дивитись усі <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+            </div>
+            <div class="featured-grid">
+                <article class="restaurant-card" data-id="pervak">
+                    <div class="card-media">
+                        <img class="restaurant-card-image" src="images/dish-pervak.jpg" alt="Українська кухня у ресторані Pervak" loading="lazy">
+                        <span class="card-badge-tag">Українська</span>
+                        <div class="card-media-right">
+                            <span class="card-badge-rating"><svg class="icon icon-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 4.8</span>
+                            <button type="button" class="fav-btn" data-fav-id="pervak" aria-pressed="false" aria-label="Додати Pervak в обране"><svg class="icon icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                        </div>
+                        <button type="button" class="quick-view-btn" data-qv-id="pervak"><svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Швидкий перегляд</button>
+                    </div>
+                    <div class="card-body">
+                        <h3><a href="restaurant.html?id=pervak">Pervak</a></h3>
+                        <p class="card-address"><svg class="icon icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Київ, Дарницький район</p>
+                        <div class="dish-price">
+                            <div class="dish-chips">
+                                <span class="dish-chip">Борщ · <strong>180 ₴</strong></span>
+                                <span class="dish-chip">Котлета по-київськи · <strong>220 ₴</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="restaurant-card" data-id="chornomorka">
+                    <div class="card-media">
+                        <img class="restaurant-card-image" src="images/dish-chornomorka.jpg" alt="Морепродукти та піца у Чорноморці" loading="lazy">
+                        <span class="card-badge-tag">Морепродукти</span>
+                        <div class="card-media-right">
+                            <span class="card-badge-rating"><svg class="icon icon-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 4.7</span>
+                            <button type="button" class="fav-btn" data-fav-id="chornomorka" aria-pressed="false" aria-label="Додати Чорноморка в обране"><svg class="icon icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                        </div>
+                        <button type="button" class="quick-view-btn" data-qv-id="chornomorka"><svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Швидкий перегляд</button>
+                    </div>
+                    <div class="card-body">
+                        <h3><a href="restaurant.html?id=chornomorka">Чорноморка</a></h3>
+                        <p class="card-address"><svg class="icon icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Київ, Дарницький район</p>
+                        <div class="dish-price">
+                            <div class="dish-chips">
+                                <span class="dish-chip">Піца з морепродуктами · <strong>245 ₴</strong></span>
+                                <span class="dish-chip">Рибний суп · <strong>190 ₴</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="restaurant-card" data-id="gastrofamily">
+                    <div class="card-media">
+                        <img class="restaurant-card-image" src="images/dish-gastrofamily.jpg" alt="Страви у GastroFamily Market" loading="lazy">
+                        <span class="card-badge-tag">Фудхолл</span>
+                        <div class="card-media-right">
+                            <span class="card-badge-rating"><svg class="icon icon-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 4.6</span>
+                            <button type="button" class="fav-btn" data-fav-id="gastrofamily" aria-pressed="false" aria-label="Додати GastroFamily Market в обране"><svg class="icon icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                        </div>
+                        <button type="button" class="quick-view-btn" data-qv-id="gastrofamily"><svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Швидкий перегляд</button>
+                    </div>
+                    <div class="card-body">
+                        <h3><a href="restaurant.html?id=gastrofamily">GastroFamily Market</a></h3>
+                        <p class="card-address"><svg class="icon icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Київ, Дарницький район</p>
+                        <div class="dish-price">
+                            <div class="dish-chips">
+                                <span class="dish-chip">Піца · <strong>175 ₴</strong></span>
+                                <span class="dish-chip">Паста · <strong>185 ₴</strong></span>
+                                <span class="dish-chip">Борщ · <strong>120 ₴</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section class="accordion-box">
+            <div class="accordion-header">
+                <div>
+                    <h2>Корисні поради щодо пошуку страв</h2>
+                    <p class="no-margin">Дізнайтеся, як точніше налаштувати фільтри та користуватись сервісом.</p>
+                </div>
+                <button type="button" class="accordion-toggle" aria-expanded="false" aria-controls="search-tips-content">Показати більше</button>
+            </div>
+            <div id="search-tips-content" class="accordion-content" hidden>
+                <p>Вводьте одну або кілька страв через кому (наприклад, «борщ, вареники»), а на сторінці результатів обмежуйте діапазон цін, сортуйте за рейтингом, відкривайте швидкий перегляд і зберігайте улюблені заклади.</p>
+                <p class="no-margin">Для зручності перегляду перемикайте темну або світлу тему у верхній панелі та змінюйте розмір шрифту клавішами <strong>ArrowUp</strong> / <strong>ArrowDown</strong>.</p>
+            </div>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="logo" href="index.html">
+                    <img src="images/logo.png" alt="Логотип FoodMap" width="150">
+                </a>
+                <p>Знайди місце у Києві, де є саме те, що хочеться з'їсти. Пошук ресторанів за стравами, бюджетом і рейтингом.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Навігація</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="search.html">Пошук закладів</a></li>
+                    <li><a href="about.html">Про проєкт</a></li>
+                    <li><a href="contacts.html">Контакти</a></li>
+                    <li><a href="login.html">Вхід адміністратора</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Контакти</h3>
+                <p>Email: <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
+                <p>Локація: Київ, Україна</p>
+                <p>Команда: Малащенко Я. А., Петрашевич А. О.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        </div>
     </footer>
+
+    <script src="./js/main.js"></script>
 </body>
 </html>

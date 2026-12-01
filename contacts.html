@@ -3,15 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Контакти - FoodMap</title>
+    <title>Контакти — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/menu.js"></script>
-    <script src="js/validation.js" defer></script>
 </head>
 <body>
     <header>
         <a class="logo" href="index.html">
-            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="220">
+            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="180">
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Відкрити меню">
             <span></span>
@@ -21,54 +20,91 @@
         <nav id="main-nav" class="site-nav" aria-label="Головна навігація">
             <ul>
                 <li><a href="index.html">Головна</a></li>
-                <li><a href="search.html">Результати пошуку</a></li>
-                <li><a href="restaurant.html">Сторінка закладу</a></li>
+                <li><a href="search.html">Пошук</a></li>
+                <li><a href="restaurant.html">Заклад</a></li>
                 <li><a href="about.html">Про проєкт</a></li>
                 <li><a href="contacts.html" aria-current="page">Контакти</a></li>
             </ul>
         </nav>
+        <div class="header-actions">
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
+            <a class="nav-login-pill" href="login.html">Увійти</a>
+        </div>
     </header>
 
     <main>
         <section class="contacts-section">
-            <h1>Зв'яжіться з нами</h1>
-            <p>Маєте питання, пропозиції або бажаєте додати свій заклад до FoodMap? Напишіть нам!</p>
+            <div class="page-header">
+                <h1>Зв'яжіться з нами</h1>
+                <p>Маєте запитання, пропозиції або бажаєте додати свій заклад до FoodMap? Напишіть нашій команді.</p>
+            </div>
 
             <div class="contacts-grid">
                 <address class="card">
+                    <h2>Контактна інформація</h2>
                     <p><strong>Email:</strong> <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
-                    <p><strong>Команда проєкту:</strong> Малащенко Я. А., Петрашевич А. О.</p>
+                    <p><strong>Місто:</strong> Київ, Україна</p>
+                    <p class="no-margin"><strong>Команда проєкту:</strong> Малащенко Я. А., Петрашевич А. О.</p>
                 </address>
 
-                <div>
+                <div class="contact-form-card">
                     <h2>Форма зворотного зв'язку</h2>
-                    <form action="#" method="POST" class="contact-form needs-validation">
+                    <form id="contact-form" action="#" method="POST" class="contact-form" novalidate>
                         <p class="form-summary" role="alert"></p>
 
                         <div class="form-group">
-                            <label for="user-name">Ваше ім'я:</label>
-                            <input type="text" id="user-name" name="name" minlength="2" autocomplete="name" required>
+                            <label for="user-name">Ваше ім'я</label>
+                            <input type="text" id="user-name" name="name" minlength="3" autocomplete="name" placeholder="Мінімум 3 символи" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="user-email">Ваш Email:</label>
-                            <input type="email" id="user-email" name="email" autocomplete="email" required>
+                            <label for="user-email">Ваш Email</label>
+                            <input type="email" id="user-email" name="email" autocomplete="email" placeholder="name@example.com" required>
                         </div>
 
                         <div class="form-group">
-                            <label for="message">Повідомлення:</label>
-                            <textarea id="message" name="message" rows="5" minlength="10" required></textarea>
+                            <label for="message">Повідомлення</label>
+                            <textarea id="message" name="message" rows="5" minlength="10" placeholder="Опишіть ваше питання (мінімум 10 символів)" required></textarea>
                         </div>
 
-                        <button type="submit">Відправити</button>
+                        <button type="submit">Відправити повідомлення</button>
                     </form>
+                    <div id="form-result" class="form-result" aria-live="polite" hidden></div>
                 </div>
             </div>
         </section>
     </main>
 
     <footer>
-        <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="logo" href="index.html">
+                    <img src="images/logo.png" alt="Логотип FoodMap" width="150">
+                </a>
+                <p>Знайди місце у Києві, де є саме те, що хочеться з'їсти. Пошук ресторанів за стравами, бюджетом і рейтингом.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Навігація</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="search.html">Пошук закладів</a></li>
+                    <li><a href="about.html">Про проєкт</a></li>
+                    <li><a href="contacts.html">Контакти</a></li>
+                    <li><a href="login.html">Вхід адміністратора</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Контакти</h3>
+                <p>Email: <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
+                <p>Локація: Київ, Україна</p>
+                <p>Команда: Малащенко Я. А., Петрашевич А. О.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        </div>
     </footer>
+
+    <script src="./js/main.js"></script>
 </body>
 </html>

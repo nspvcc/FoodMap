@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Заклад - FoodMap</title>
+    <title>Заклад — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
     <script src="js/menu.js"></script>
     <script src="js/validation.js" defer></script>
@@ -12,7 +12,7 @@
 <body>
     <header>
         <a class="logo" href="index.html">
-            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="220">
+            <img src="images/logo.png" alt="Логотип сервісу FoodMap" width="180">
         </a>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Відкрити меню">
             <span></span>
@@ -22,63 +22,112 @@
         <nav id="main-nav" class="site-nav" aria-label="Головна навігація">
             <ul>
                 <li><a href="index.html">Головна</a></li>
-                <li><a href="search.html">Результати пошуку</a></li>
-                <li><a href="restaurant.html" aria-current="page">Сторінка закладу</a></li>
+                <li><a href="search.html">Пошук</a></li>
+                <li><a href="restaurant.html" aria-current="page">Заклад</a></li>
                 <li><a href="about.html">Про проєкт</a></li>
                 <li><a href="contacts.html">Контакти</a></li>
             </ul>
         </nav>
+        <div class="header-actions">
+            <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
+            <a class="nav-login-pill" href="login.html">Увійти</a>
+        </div>
     </header>
 
     <main>
+        <a class="back-link" href="search.html">← Повернутися до результатів пошуку</a>
+
         <article class="restaurant-details" id="restaurant-details">
-            <h1 id="restaurant-name">Сторінка закладу</h1>
-            <section class="info-section">
-                <h2>Основна інформація</h2>
-                <p><strong>Рейтинг:</strong> <span id="restaurant-rating"></span></p>
-                <p><strong>Адреса:</strong> <span id="restaurant-address"></span></p>
-                <p><span id="restaurant-description"></span></p>
-            </section>
-            <section class="menu-section">
-                <h2>Меню закладу</h2>
-                <ul class="menu-list" id="restaurant-menu"></ul>
-            </section>
-            <p><a href="search.html">Повернутися до результатів пошуку</a></p>
-        </article>
+            <div class="restaurant-hero-banner">
+                <img id="restaurant-hero-img" class="restaurant-hero-img" src="images/dish-pervak.jpg" alt="Фото фірмових страв закладу">
+                <div class="restaurant-hero-overlay">
+                    <h1 id="restaurant-name">Сторінка закладу</h1>
+                </div>
+            </div>
 
-                <h3>Залишити відгук</h3>
-                <form action="#" method="POST" class="needs-validation">
-                    <p class="form-summary" role="alert"></p>
+            <div class="restaurant-layout">
+                <div class="restaurant-left">
+                    <section class="info-section">
+                        <h2>Основна інформація</h2>
+                        <p><strong>Рейтинг:</strong> <span id="restaurant-rating">4.8 / 5.0</span></p>
+                        <p><strong>Адреса:</strong> <span id="restaurant-address">вул. Рогнідинська, 2, Київ</span></p>
+                        <p class="no-margin"><span id="restaurant-description">Заклад із добірним меню популярних страв у центрі Києва.</span></p>
+                    </section>
 
-                    <div class="form-group">
-                        <label for="reviewer-name">Ваше ім'я:</label>
-                        <input type="text" id="reviewer-name" name="reviewer-name" minlength="2" required>
+                    <section class="menu-section">
+                        <h2>Меню закладу</h2>
+                        <ul class="menu-list" id="restaurant-menu"></ul>
+                    </section>
+                </div>
+
+                <section class="reviews-section">
+                    <h2>Відгуки відвідувачів</h2>
+                    <div class="review-sample">
+                        <strong>Яна:</strong> «Дуже смачний борщ! Рекомендую.» <strong>(<svg class="icon icon-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 5/5)</strong>
                     </div>
 
-                    <div class="form-group">
-                        <label for="review-text">Коментар:</label>
-                        <textarea id="review-text" name="review-text" rows="4" minlength="10" required></textarea>
-                    </div>
+                    <h3>Залишити відгук</h3>
+                    <form action="#" method="POST" class="needs-validation">
+                        <p class="form-summary" role="alert"></p>
 
-                    <div class="form-group">
-                        <label for="rating">Оцінка:</label>
-                        <select id="rating" name="rating">
-                            <option value="5">5 - Відмінно</option>
-                            <option value="4">4 - Добре</option>
-                            <option value="3">3 - Нормально</option>
-                            <option value="2">2 - Погано</option>
-                            <option value="1">1 - Жахливо</option>
-                        </select>
-                    </div>
+                        <div class="form-group">
+                            <label for="reviewer-name">Ваше ім'я</label>
+                            <input type="text" id="reviewer-name" name="reviewer-name" minlength="2" required>
+                        </div>
 
-                    <button type="submit">Надіслати відгук</button>
-                </form>
-            </section>
+                        <div class="form-group">
+                            <label for="review-text">Коментар</label>
+                            <textarea id="review-text" name="review-text" rows="4" minlength="10" required></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="rating">Оцінка</label>
+                            <select id="rating" name="rating">
+                                <option value="5">5 — Відмінно</option>
+                                <option value="4">4 — Добре</option>
+                                <option value="3">3 — Нормально</option>
+                                <option value="2">2 — Погано</option>
+                                <option value="1">1 — Жахливо</option>
+                            </select>
+                        </div>
+
+                        <button type="submit">Надіслати відгук</button>
+                    </form>
+                </section>
+            </div>
         </article>
     </main>
 
     <footer>
-        <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a class="logo" href="index.html">
+                    <img src="images/logo.png" alt="Логотип FoodMap" width="150">
+                </a>
+                <p>Знайди місце у Києві, де є саме те, що хочеться з'їсти. Пошук ресторанів за стравами, бюджетом і рейтингом.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Навігація</h3>
+                <ul class="footer-links">
+                    <li><a href="index.html">Головна</a></li>
+                    <li><a href="search.html">Пошук закладів</a></li>
+                    <li><a href="about.html">Про проєкт</a></li>
+                    <li><a href="contacts.html">Контакти</a></li>
+                    <li><a href="login.html">Вхід адміністратора</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Контакти</h3>
+                <p>Email: <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
+                <p>Локація: Київ, Україна</p>
+                <p>Команда: Малащенко Я. А., Петрашевич А. О.</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 FoodMap. Усі права захищено.</p>
+        </div>
     </footer>
+
+    <script src="./js/main.js"></script>
 </body>
 </html>
