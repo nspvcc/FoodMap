@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Вхід — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/catalog.js"></script>
     <script src="js/menu.js"></script>
     <script src="js/validation.js" defer></script>
+    <script src="js/admin.js" defer></script>
 </head>
 <body>
     <header>
@@ -31,9 +33,9 @@
 
     <main class="auth-page">
         <div class="auth-card">
-            <h1>Вхід у систему</h1>
-            <p>Авторизуйтесь для керування закладами та меню FoodMap.</p>
-            <form action="admin.html" method="GET" class="needs-validation">
+            <h1>Вхід до адміністративної панелі</h1>
+            <p>Вхід у локальному режимі. Не використовуйте особисті паролі.</p>
+            <form id="admin-login" class="needs-validation" method="post">
                 <p class="form-summary" role="alert"></p>
 
                 <div class="form-group">
@@ -60,7 +62,7 @@
                 <p>Знайди місце у Києві, де є саме те, що хочеться з'їсти. Пошук ресторанів за стравами, бюджетом і рейтингом.</p>
             </div>
             <div class="footer-col">
-                <h3>Навігація</h3>
+                <h2>Навігація</h2>
                 <ul class="footer-links">
                     <li><a href="index.html">Головна</a></li>
                     <li><a href="search.html">Пошук закладів</a></li>
@@ -70,7 +72,7 @@
                 </ul>
             </div>
             <div class="footer-col">
-                <h3>Контакти</h3>
+                <h2>Контакти</h2>
                 <p>Email: <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
                 <p>Локація: Київ, Україна</p>
                 <p>Команда: Малащенко Я. А., Петрашевич А. О.</p>

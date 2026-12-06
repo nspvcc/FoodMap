@@ -5,8 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Адмін-панель — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/catalog.js"></script>
     <script src="js/menu.js"></script>
     <script src="js/validation.js" defer></script>
+    <script src="js/admin.js" defer></script>
 </head>
 <body>
     <header>
@@ -20,7 +22,7 @@
         </button>
         <nav id="main-nav" class="site-nav" aria-label="Навігація адміністратора">
             <ul>
-                <li><a href="index.html">Вийти на сайт</a></li>
+                <li><a href="index.html" id="admin-logout">Вийти на сайт</a></li>
                 <li><strong>Адміністратор</strong></li>
             </ul>
         </nav>
@@ -32,12 +34,12 @@
     <main>
         <div class="page-header">
             <h1>Панель керування закладами</h1>
-            <p>Додавайте нові ресторани та оновлюйте позиції демонстраційного меню.</p>
+            <p>Зміни зберігаються в цьому браузері.</p>
         </div>
 
         <section class="admin-section">
             <h2>Додати новий заклад</h2>
-            <form action="#" method="POST" class="admin-form needs-validation">
+            <form id="add-restaurant" class="admin-form needs-validation">
                 <p class="form-summary" role="alert"></p>
 
                 <div class="form-group">
@@ -52,15 +54,25 @@
 
                 <div class="form-group">
                     <label for="rest-rating">Рейтинг (1–5)</label>
-                    <input type="number" id="rest-rating" name="rest-rating" min="1" max="5" step="0.1" placeholder="4.8">
+                    <input type="number" id="rest-rating" name="rest-rating" min="1" max="5" step="0.1" placeholder="4.8" required>
                 </div>
 
+                <div class="form-group"><label for="rest-website">Офіційний сайт або меню (HTTPS)</label><input type="url" id="rest-website" name="rest-website" placeholder="https://..." required></div>
+                <div class="form-group"><label for="rest-district">Район</label><select id="rest-district" required><option value="" selected disabled>Оберіть район</option></select></div>
+                <div class="form-group"><label for="rest-cuisine">Кухня</label><select id="rest-cuisine"><option>Українська кухня</option><option>Домашня кухня</option><option>Морепродукти</option><option>Італійська кухня</option><option>Грузинська кухня</option><option>Азійська кухня</option><option>Фастфуд</option><option>Сніданки та десерти</option><option>Здорова кухня</option></select></div>
                 <button type="submit">Додати заклад</button>
             </form>
         </section>
 
         <section class="admin-section">
             <h2>Керування стравами (Меню)</h2>
+            <form id="add-dish" class="admin-form needs-validation">
+                <p class="form-summary" role="alert"></p>
+                <div class="form-group"><label for="dish-restaurant">Заклад</label><select id="dish-restaurant" required><option value="" selected disabled>Оберіть заклад</option></select></div>
+                <div class="form-group"><label for="dish-name">Назва страви</label><input id="dish-name" required></div>
+                <div class="form-group"><label for="dish-cost">Ціна (грн)</label><input id="dish-cost" type="number" min="1" max="1000" required></div>
+                <button type="submit">Додати / оновити страву</button>
+            </form>
             <div class="table-wrapper">
                 <table>
                     <thead>
@@ -71,26 +83,7 @@
                             <th scope="col">Дія</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        <tr>
-                            <td data-label="Заклад">Pervak</td>
-                            <td data-label="Страва">Борщ</td>
-                            <td data-label="Ціна">180 грн</td>
-                            <td data-label="Дія"><button type="button" class="btn-danger">Видалити</button></td>
-                        </tr>
-                        <tr>
-                            <td data-label="Заклад">Pervak</td>
-                            <td data-label="Страва">Вареники з картоплею</td>
-                            <td data-label="Ціна">140 грн</td>
-                            <td data-label="Дія"><button type="button" class="btn-danger">Видалити</button></td>
-                        </tr>
-                        <tr>
-                            <td data-label="Заклад">Pervak</td>
-                            <td data-label="Страва">Котлета по-київськи</td>
-                            <td data-label="Ціна">220 грн</td>
-                            <td data-label="Дія"><button type="button" class="btn-danger">Видалити</button></td>
-                        </tr>
-                    </tbody>
+                    <tbody id="admin-menu"></tbody>
                 </table>
             </div>
         </section>

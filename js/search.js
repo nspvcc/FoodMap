@@ -1,129 +1,142 @@
-/* Пошук закладів за стравою, бюджетом і рейтингом. Дані меню демонстраційні. */
-document.addEventListener('DOMContentLoaded', function () {
-    var params = new URLSearchParams(window.location.search);
-    var dish = (params.get('dish') || '').trim().toLocaleLowerCase('uk');
-    var district = params.get('location') || 'any';
-    var form = document.getElementById('filters-form');
-    var minPrice = document.getElementById('min-price-filter');
-    var maxPrice = document.getElementById('max-price-filter');
-    var minValue = document.getElementById('min-price-value');
-    var maxValue = document.getElementById('max-price-value');
-    var rating = document.getElementById('rating-filter');
-    var cards = Array.from(document.querySelectorAll('.restaurant-card'));
-    var summary = document.getElementById('search-summary');
-
-    function normalize(value) {
-        return value.toLocaleLowerCase('uk').replace(/[’'`]/g, '').replace(/\s+/g, ' ').trim();
-    }
-
-    function getMenu(card) {
-        try { return JSON.parse(card.dataset.menu || '{}'); }
-        catch (error) { return {}; }
-    }
-
-    // Кілька страв можна ввести через кому або крапку з комою.
-    // Для кожного запиту окремо шукаємо відповідну позицію меню.
-    function getDishQueries() {
-        return dish.split(/[,;]+/).map(normalize).filter(Boolean);
-    }
-
-    function getMatchingItems(card) {
-        var menu = getMenu(card);
-        var entries = Object.entries(menu);
-        var queries = getDishQueries();
-        if (!queries.length) return entries;
-
-        var matches = [];
-        for (var i = 0; i < queries.length; i++) {
-            var query = queries[i];
-            var candidates = entries.filter(function (entry) {
-                var name = normalize(entry[0]);
-                return name.includes(query) || query.includes(name);
-            });
-            // Якщо хоча б однієї шуканої страви немає в меню, заклад
-            // не відповідає запиту «і ця страва, і ця страва».
-            if (!candidates.length) return [];
-            candidates.sort(function (a, b) {
-                return normalize(a[0]).length - normalize(b[0]).length;
-            });
-            var found = candidates[0];
-            if (!matches.some(function (item) { return item[0] === found[0]; })) {
-                matches.push(found);
-            }
-        }
-        return matches;
-    }
+/* Єдина логіка пошуку: усі критерії застосовуються разом. */
+(() => {
+    const { catalog, districts, normalize, cuisineKey, read } = FoodMap;
+    const params = new URLSearchParams(location.search);
+    const queries = [...new Set((params.get('dish') || '').split(/[,;]+/).map(normalize).filter(Boolean))];
+    const district = Object.hasOwn(districts,params.get('location')) ? params.get('location') : 'any';
+    document.getElementById('catalog-dish').value=params.get('dish') || '';
+    const districtSelect=document.getElementById('catalog-district');
+    for(const [id,label] of Object.entries(districts)) districtSelect.add(new Option(label,id));
+    districtSelect.value=district;
+    let category = Object.hasOwn(FoodMap.categories, params.get('category')) ? params.get('category') : 'all';
+    const categorySelect = document.getElementById('dish-category-filter');
+    for (const [id,item] of Object.entries(FoodMap.categories)) categorySelect.add(new Option(item.label,id));
+    categorySelect.value = category;
+    const form = document.getElementById('filters-form');
+    const min = document.getElementById('min-price-filter');
+    const max = document.getElementById('max-price-filter');
+    const ratingMin = document.getElementById('rating-min-filter');
+    const ratingMax = document.getElementById('rating-max-filter');
+    const list = document.getElementById('results-list');
+    const live = document.getElementById('live-search-input');
+    const sort = document.getElementById('sort-select');
+    const availableCuisines = new Set(Object.values(catalog).filter(item => Object.keys(item.menu).length).map(cuisineKey));
+    const pills = [...document.querySelectorAll('.cuisine-pill')].filter(pill => {
+        const key = pill.dataset.filterCuisine;
+        if (key === 'all' || key === 'favorites' || availableCuisines.has(key)) return true;
+        pill.remove(); return false;
+    });
+    let cuisine = 'all';
+    let applied = { min: 0, max: 500, ratingMin: 1, ratingMax: 5 };
+    // Картки використовують те саме меню, що й детальна сторінка.
+    const template = document.getElementById('restaurant-card-template').content.querySelector('.restaurant-card');
+    const cards = Object.entries(catalog).map(([id, item]) => {
+        const card = template.cloneNode(true);
+        card.dataset.id = id;
+        card.dataset.cuisine = cuisineKey(item);
+        card.dataset.rating = FoodMap.getRating(id, item).value;
+        const image = card.querySelector('img');
+        image.src = item.img; image.alt = `Ілюстративне фото страви — ${item.name}`;
+        card.querySelector('.card-badge-tag').textContent = item.cuisine;
+        const badge = card.querySelector('.card-badge-rating');
+        badge.lastChild.textContent = ` ${FoodMap.getRating(id, item).value.toFixed(1)}`;
+        const link = card.querySelector('h3 a');
+        link.textContent = item.name; link.href = `restaurant.html?id=${encodeURIComponent(id)}`;
+        card.querySelector('.meta').textContent = item.cuisine;
+        card.querySelector('.card-address').lastChild.textContent = ` ${item.address}`;
+        const fav = card.querySelector('.fav-btn');
+        fav.dataset.favId = id; fav.setAttribute('aria-label', `Обране: ${item.name}`);
+        card.querySelector('.quick-view-btn').dataset.qvId = id;
+        return { id, item, card };
+    });
+    list.replaceChildren(...cards.map(entry => entry.card));
+    const empty = document.createElement('p');
+    empty.className = 'empty-results-msg'; empty.hidden = true;
+    empty.textContent = 'За заданими умовами закладів не знайдено. Змініть запит або фільтри.';
+    list.append(empty);
 
     function syncRange(changed) {
-        if (Number(minPrice.value) > Number(maxPrice.value)) {
-            if (changed === 'min') maxPrice.value = minPrice.value;
-            else minPrice.value = maxPrice.value;
+        if (+min.value > +max.value) {
+            if (changed === min) max.value = min.value;
+            else min.value = max.value;
         }
-        minValue.textContent = minPrice.value;
-        maxValue.textContent = maxPrice.value;
+        document.getElementById('min-price-value').textContent = min.value;
+        document.getElementById('max-price-value').textContent = max.value;
     }
-
-    function applyFilters() {
-        syncRange();
-        var min = Number(minPrice.value);
-        var max = Number(maxPrice.value);
-        var minRating = Number(rating.value) || 1;
-        var visible = 0;
-
-        cards.forEach(function (card) {
-            var matchingItems = getMatchingItems(card);
-            var itemsInBudget = matchingItems.filter(function (item) {
-                var price = Number(item[1]);
-                return price >= min && price <= max;
-            });
-            var districtMatches = district === 'any' || card.dataset.district === district;
-            var ratingMatches = Number(card.dataset.rating) >= minRating;
-            var show = matchingItems.length > 0 && itemsInBudget.length > 0 && districtMatches && ratingMatches;
+    function render() {
+        const storedFavorites = read('foodmap_favorites', []);
+        const favorites = Array.isArray(storedFavorites) ? storedFavorites : [];
+        const query = normalize(live.value);
+        const visible = [];
+        for (const entry of cards) {
+            const { id, item, card } = entry;
+            const rating = FoodMap.getRating(id, item);
+            entry.rating = rating.value;
+            card.dataset.rating = rating.value;
+            const badge = card.querySelector('.card-badge-rating');
+            badge.lastChild.textContent = ` ${rating.value.toFixed(1)}`;
+            badge.title = FoodMap.ratingLabel(rating);
+            badge.setAttribute('aria-label', badge.title);
+            const matches = FoodMap.matchesRestaurant(id, item, { queries, applied, district, cuisine, favorites, query, category });
+            const show = matches.length > 0;
             card.hidden = !show;
-
-            var priceLine = card.querySelector('.dish-price');
-            if (priceLine) {
-                if (dish) {
-                    priceLine.textContent = show
-                        ? itemsInBudget.map(function (item) { return item[0] + ' — ' + item[1] + ' грн'; }).join('; ')
-                        : 'Страва не знайдена в меню або не входить у вибраний бюджет.';
-                    if (show) priceLine.textContent = 'Ціна шуканої страви: ' + priceLine.textContent;
-                } else {
-                    priceLine.textContent = show
-                        ? 'Ціни в межах бюджету: ' + itemsInBudget.map(function (item) { return item[0] + ' — ' + item[1] + ' грн'; }).join('; ')
-                        : 'Немає страв у вибраному бюджеті.';
-                }
+            if (!show) continue;
+            entry.price = Math.min(...matches.map(([, price]) => +price));
+            const priceLine = card.querySelector('.dish-price');
+            priceLine.replaceChildren();
+            const label = document.createElement('p');
+            const liveDish = query && !normalize(item.name).includes(query);
+            const specific = queries.length > 0 || liveDish;
+            label.textContent = specific ? 'Ціна шуканих страв:' : 'Страви в межах бюджету:';
+            const chips = document.createElement('div'); chips.className = 'dish-chips';
+            for (const [name, price] of (specific ? matches : matches.slice().sort((a,b)=>a[1]-b[1]).slice(0,3))) {
+                const chip = document.createElement('span'); chip.className = 'dish-chip';
+                const amount = document.createElement('strong'); amount.textContent = `${price} грн`;
+                chip.append(`${name} · `, amount); chips.append(chip);
             }
-            if (show) visible++;
-        });
-
-        var dishText = dish ? 'Шукані страви: ' + getDishQueries().join(', ') + '.' : 'Показано страви з меню.';
-        var districtText = district === 'any' ? 'Усі райони.' : (district === 'darnytskyi' ? 'Район: Дарницький.' : 'Обраний район: ' + district + '.');
-        summary.textContent = dishText + ' ' + districtText + ' Бюджет: ' + min + '–' + max + ' грн. Знайдено закладів: ' + visible + '.';
-
-        var oldEmpty = document.getElementById('no-results');
-        if (oldEmpty) oldEmpty.remove();
-        if (!visible) {
-            var empty = document.createElement('p');
-            empty.id = 'no-results';
-            empty.textContent = dish
-                ? 'Не знайдено закладів, у меню яких є всі вибрані страви (' + getDishQueries().join(', ') + ') у межах заданого бюджету. Спробуйте змінити запит або діапазон ціни.'
-                : 'За вибраними параметрами закладів не знайдено. Спробуйте змінити бюджет або рейтинг.';
-            document.getElementById('results-list').appendChild(empty);
+            priceLine.append(label, chips);
+            if (!specific && matches.length > 3) { const more=document.createElement("small"); more.textContent=`Ще ${matches.length-3} позицій — у меню`; priceLine.append(more); }
+            const photo = !specific && category === "all" ? null : FoodMap.dishPhoto(matches[0][0]);
+            card.querySelector("img").src=photo || item.img;
+            card.querySelector("img").alt=photo ? `Ілюстрація: ${matches[0][0]}` : `Ілюстрація страви — ${item.name}`;
+            visible.push(entry);
         }
+        if (sort.value === 'rating-desc') visible.sort((a,b) => b.rating-a.rating);
+        if (sort.value === 'price-asc') visible.sort((a,b) => a.price-b.price);
+        if (sort.value === 'price-desc') visible.sort((a,b) => b.price-a.price);
+        for (const {card} of visible) list.append(card);
+        empty.hidden = visible.length !== 0; list.append(empty);
+        document.getElementById('search-summary').textContent = `${queries.length ? 'Шукані страви: '+queries.join(', ')+'.' : 'Усі страви.'} ${query ? 'Миттєвий пошук: '+live.value.trim()+'. ' : ''}${category !== 'all' ? 'Категорія: '+FoodMap.categories[category].label+'. ' : ''}${districts[district] || 'Невідомий район'}. Бюджет: ${applied.min}–${applied.max} грн. Рейтинг: ${applied.ratingMin}–${applied.ratingMax}. Знайдено закладів: ${visible.length}.`;
+        // Повернення з детальної сторінки зберігає застосовані критерії.
+        const state = new URLSearchParams(params);
+        state.set('minPrice', applied.min); state.set('maxPrice', applied.max); state.delete('rating'); state.set('ratingMin', applied.ratingMin); state.set('ratingMax', applied.ratingMax);
+        state.set('category', category); state.set('cuisine', cuisine); state.set('sort', sort.value); state.set('q', live.value);
+        const back = `search.html?${state}`;
+        for (const {card, id} of cards) card.querySelector('h3 a').href = `restaurant.html?id=${encodeURIComponent(id)}&back=${encodeURIComponent(back)}`;
+        window.foodmapSearchBack = back;
     }
-
-    minPrice.addEventListener('input', function () { syncRange('min'); applyFilters(); });
-    maxPrice.addEventListener('input', function () { syncRange('max'); applyFilters(); });
-    form.addEventListener('submit', function (event) { event.preventDefault(); applyFilters(); });
-    form.addEventListener('reset', function () {
-        window.setTimeout(function () {
-            minPrice.value = '0';
-            maxPrice.value = '500';
-            rating.value = '1';
-            syncRange();
-            applyFilters();
-        }, 0);
-    });
-    applyFilters();
-});
+    function apply() { syncRange(); applied = { min: +min.value, max: +max.value, ratingMin: +ratingMin.value, ratingMax: +ratingMax.value }; render(); }
+    for (const el of [min,max]) el.addEventListener('input', () => syncRange(el));
+    function validateRatings() { ratingMax.setCustomValidity(+ratingMax.value < +ratingMin.value ? 'Максимальний рейтинг має бути не меншим за мінімальний.' : ''); }
+    for (const el of [ratingMin,ratingMax]) el.addEventListener('input', validateRatings);
+    form.addEventListener('submit', e => { e.preventDefault(); validateRatings(); if (form.reportValidity()) apply(); });
+    form.addEventListener('reset', e => { e.preventDefault(); min.value=0; max.value=500; ratingMin.value=1; ratingMax.value=5; validateRatings(); live.value=''; sort.value='default'; cuisine='all'; category='all'; categorySelect.value='all'; updatePills(); apply(); });
+    function updatePills() { for (const pill of pills) { const active=pill.dataset.filterCuisine===cuisine; pill.classList.toggle('is-active',active); pill.setAttribute('aria-pressed',String(active)); } }
+    for (const pill of pills) pill.addEventListener('click', () => { cuisine=pill.dataset.filterCuisine; updatePills(); render(); });
+    categorySelect.addEventListener('change',()=>{category=categorySelect.value;render();});
+    live.addEventListener('input', render); sort.addEventListener('change', render);
+    document.addEventListener('foodmap:favorites-changed', render);
+    window.addEventListener('pageshow', event => { if (event.persisted) render(); });
+    window.addEventListener('storage', event => { if (event.key === null || event.key.startsWith('foodmap_reviews_')) render(); });
+    if (params.has('minPrice')) min.value=params.get('minPrice');
+    if (params.has('maxPrice')) max.value=params.get('maxPrice');
+    if (params.has('ratingMin') || params.has('rating')) ratingMin.value=params.get('ratingMin') ?? params.get('rating');
+    if (params.has('ratingMax')) ratingMax.value=params.get('ratingMax');
+    if (!ratingMin.checkValidity()) ratingMin.value=1;
+    if (!ratingMax.checkValidity()) ratingMax.value=5;
+    if (+ratingMax.value < +ratingMin.value) { ratingMin.value=1; ratingMax.value=5; }
+    validateRatings();
+    if (pills.some(p => p.dataset.filterCuisine===params.get('cuisine'))) cuisine=params.get('cuisine');
+    if ([...sort.options].some(o => o.value===params.get('sort'))) sort.value=params.get('sort');
+    live.value=params.get('q') || ''; updatePills(); apply();
+})();

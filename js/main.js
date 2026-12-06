@@ -12,48 +12,7 @@ document.addEventListener('DOMContentLoaded', () => {
         favorites: 'foodmap_favorites'
     };
 
-    const RESTAURANT_DATA = {
-        puzata: {
-            name: 'Пузата Хата',
-            rating: '4.5',
-            cuisine: 'Домашня кухня',
-            address: 'Київ, Дарницький район',
-            img: 'images/dish-puzata.jpg',
-            menu: { 'Борщ український': 95, 'Вареники з картоплею': 110, 'Піца': 145 }
-        },
-        chornomorka: {
-            name: 'Чорноморка',
-            rating: '4.7',
-            cuisine: 'Морепродукти',
-            address: 'Київ, Дарницький район',
-            img: 'images/dish-chornomorka.jpg',
-            menu: { 'Салат зі свіжих овочів': 165, 'Рибний суп': 190, 'Піца з морепродуктами': 245 }
-        },
-        gastrofamily: {
-            name: 'GastroFamily Market',
-            rating: '4.6',
-            cuisine: 'Фудхолл',
-            address: 'Київ, Дарницький район',
-            img: 'images/dish-gastrofamily.jpg',
-            menu: { 'Борщ': 120, 'Салат': 130, 'Піца Маргарита': 175, 'Паста': 185 }
-        },
-        nemarket: {
-            name: 'Nemarket',
-            rating: '4.3',
-            cuisine: 'Італійська кухня',
-            address: 'Київ, Дарницький район',
-            img: 'images/dish-nemarket.jpg',
-            menu: { 'Борщ': 130, 'Паста тальятеле': 195, 'Піца': 210 }
-        },
-        pervak: {
-            name: 'Pervak',
-            rating: '4.8',
-            cuisine: 'Українська кухня',
-            address: 'вул. Рогнідинська, 2, Київ',
-            img: 'images/dish-pervak.jpg',
-            menu: { 'Вареники з картоплею': 140, 'Борщ із салом та пампушками': 180, 'Котлета по-київськи': 220 }
-        }
-    };
+    const RESTAURANT_DATA = FoodMap.catalog;
 
     const ICON_MOON = '<svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
     const ICON_SUN = '<svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
@@ -84,6 +43,61 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================================
     // 2.1. Маніпуляція елементами DOM
     // =========================================================================
+    // Актуальні дані рекомендованих карток після змін в адмінпанелі.
+    function renderDishCategories() {
+        const grid = document.getElementById('dish-categories');
+        if (!grid) return;
+        for (const [id, category] of Object.entries(FoodMap.categories)) {
+            const card = document.createElement('a'); card.className = 'category-card';
+            card.href = id === 'all' ? 'search.html' : `search.html?category=${encodeURIComponent(id)}`;
+            if (category.image) {
+                const image = document.createElement('img'); image.className = 'category-thumb'; image.src = `images/${category.image}`; image.alt = ''; image.loading = 'lazy'; card.append(image);
+            } else {
+                const icon = document.createElement('span'); icon.className = 'category-thumb category-symbol'; icon.setAttribute('aria-hidden','true');
+                icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM17 9h2a2 2 0 0 1 0 4h-2M3 21h17M9 3v3m4-3v3"/></svg>'; card.append(icon);
+            }
+            const prices=Object.values(RESTAURANT_DATA).flatMap(item=>Object.entries(item.menu).filter(([name])=>FoodMap.categoryMatches(name,id)).map(([,price])=>+price));
+            const text=document.createElement('div'), title=document.createElement('strong'), sub=document.createElement('small');
+            title.textContent=category.label; sub.textContent=prices.length ? `від ${Math.min(...prices)} грн` : 'Поки немає страв';
+            text.append(title,sub);card.append(text);grid.append(card);
+        }
+    }
+
+    function syncFeaturedCards() {
+        document.querySelectorAll('.featured-grid .restaurant-card').forEach(card => {
+            const item = RESTAURANT_DATA[card.dataset.id];
+            if (!item) { card.hidden = true; return; }
+            const image=card.querySelector('img'); if(image) { image.src=item.img; image.alt=`Ілюстративне фото страви — ${item.name}`; }
+            const badge=card.querySelector('.card-badge-tag'); if(badge) badge.textContent=item.cuisine;
+            const rating=card.querySelector('.card-badge-rating');
+            if(rating) { const current=FoodMap.getRating(card.dataset.id, item); rating.lastChild.textContent=` ${current.value.toFixed(1)}`; rating.title=FoodMap.ratingLabel(current); rating.setAttribute('aria-label',rating.title); }
+            const link=card.querySelector('h3 a'); if(link) link.textContent=item.name;
+            const address = card.querySelector('.card-address');
+            if (address) address.lastChild.textContent = ` ${item.address}`;
+            const chips = card.querySelector('.dish-chips');
+            if (!chips) return;
+            chips.replaceChildren();
+            for (const [dish, price] of Object.entries(item.menu).slice(0,3)) {
+                const chip = document.createElement('span'); chip.className = 'dish-chip';
+                const strong = document.createElement('strong'); strong.textContent = `${price} грн`;
+                chip.append(`${dish} · `, strong); chips.append(chip);
+            }
+            if (!chips.children.length) chips.textContent = 'Меню поки не додано.';
+        });
+    }
+
+    function initCardNavigation() {
+        document.querySelectorAll('.restaurant-card').forEach(card => {
+            const link=card.querySelector('h3 a');
+            if (!link) return;
+            card.classList.add('clickable-card');
+            card.addEventListener('click', event => {
+                if (event.defaultPrevented || event.target.closest('a, button, input, select, textarea, label') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || window.getSelection()?.toString()) return;
+                location.href=link.href;
+            });
+        });
+    }
+
     function styleTargetElements() {
         const infoPanels = document.querySelectorAll(
             '.card, .info-section, .admin-section, .about-card'
@@ -106,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function appendDynamicNote() {
         const main = document.querySelector('main');
-        if (!main) return;
+        if (!main || !document.getElementById('dish-input')) return;
 
         let note = document.getElementById('js-dynamic-note');
         if (!note) {
@@ -116,12 +130,11 @@ document.addEventListener('DOMContentLoaded', () => {
             main.append(note);
         }
 
-        const savedName = localStorage.getItem(STORAGE_KEYS.userName);
-        if (savedName) {
-            note.textContent = `Вітаємо, ${savedName}! Інтерактивні функції FoodMap активні — натискайте ↑ / ↓ для зміни розміру шрифту.`;
-        } else {
-            note.textContent = 'Інтерактивні функції FoodMap активні — натискайте клавіші ↑ / ↓ для зміни розміру шрифту сторінки.';
-        }
+        note.textContent = 'Не знайшли потрібну страву? ';
+        const link = document.createElement('a');
+        link.href = 'contacts.html';
+        link.textContent = 'Напишіть нам.';
+        note.append(link);
     }
 
     // =========================================================================
@@ -183,14 +196,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function initRestaurantHeroPhoto() {
         const heroImg = document.getElementById('restaurant-hero-img');
-        if (!heroImg) return;
-
-        const params = new URLSearchParams(window.location.search);
-        const id = (params.get('id') || 'pervak').toLowerCase();
-        const item = RESTAURANT_DATA[id] || RESTAURANT_DATA.pervak;
-
+        const id = new URLSearchParams(location.search).get('id');
+        const item = Object.hasOwn(RESTAURANT_DATA, id) ? RESTAURANT_DATA[id] : null;
+        if (!heroImg || !item) return;
         heroImg.src = item.img;
-        heroImg.alt = `${item.name} — фірмові страви`;
+        heroImg.alt = `Ілюстративне фото страви — ${item.name}`;
     }
 
     // =========================================================================
@@ -268,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
         backdrop.innerHTML = `
             <div class="qv-modal">
                 <div class="qv-media">
-                    <img id="qv-img" src="" alt="">
+                    <img id="qv-img" src="images/background.jpg" alt="">
                     <button type="button" class="qv-close" aria-label="Закрити вікно">&times;</button>
                 </div>
                 <div class="qv-body">
@@ -282,6 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <div class="qv-actions">
                         <button type="button" class="btn-secondary qv-close-secondary">Закрити</button>
                         <a id="qv-link" class="btn-primary" href="restaurant.html">Відкрити заклад</a>
+                        <a id="qv-website" class="btn-secondary official-site-link" target="_blank" rel="noopener noreferrer" hidden>Офіційний сайт ↗</a>
                     </div>
                 </div>
             </div>
@@ -295,6 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const addressEl = backdrop.querySelector('#qv-address');
         const menuEl = backdrop.querySelector('#qv-menu');
         const linkEl = backdrop.querySelector('#qv-link');
+        const officialEl = backdrop.querySelector('#qv-website');
 
         function closeModal() {
             backdrop.classList.remove('is-open');
@@ -302,17 +314,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function openModal(id) {
-            const item = RESTAURANT_DATA[id];
+            const item = Object.hasOwn(RESTAURANT_DATA, id) ? RESTAURANT_DATA[id] : null;
             if (!item) return;
 
             imgEl.src = item.img;
-            imgEl.alt = item.name;
+            imgEl.alt = `Ілюстративне фото страви — ${item.name}`;
             titleEl.textContent = item.name;
-            ratingEl.textContent = `★ ${item.rating}`;
+            ratingEl.textContent = `★ ${FoodMap.ratingLabel(FoodMap.getRating(id, item))}`;
             cuisineEl.textContent = item.cuisine;
             addressEl.textContent = item.address;
-            linkEl.href = `restaurant.html?id=${id}`;
+            linkEl.href = `restaurant.html?id=${encodeURIComponent(id)}${window.foodmapSearchBack ? `&back=${encodeURIComponent(window.foodmapSearchBack)}` : ''}`;
 
+            officialEl.hidden=!FoodMap.isOfficialLink(item.website);
+            if(!officialEl.hidden) officialEl.href=item.website;
             menuEl.innerHTML = '';
             Object.entries(item.menu).forEach(([dish, price]) => {
                 const li = document.createElement('li');
@@ -355,7 +369,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const raw = localStorage.getItem(STORAGE_KEYS.favorites);
             const parsed = raw ? JSON.parse(raw) : [];
-            return Array.isArray(parsed) ? parsed : [];
+            return Array.isArray(parsed) ? parsed.filter(id => Object.hasOwn(RESTAURANT_DATA,id)) : [];
         } catch {
             return [];
         }
@@ -383,79 +397,6 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
-        const resultsList = document.getElementById('results-list');
-        const cuisinePills = document.querySelectorAll('.cuisine-pill');
-        const sortSelect = document.getElementById('sort-select');
-        const liveSearchInput = document.getElementById('live-search-input');
-
-        let activeCuisine = 'all';
-        const initialCards = resultsList
-            ? Array.from(resultsList.querySelectorAll('.restaurant-card'))
-            : [];
-
-        function getCardMinPrice(card) {
-            try {
-                const menu = JSON.parse(card.dataset.menu || '{}');
-                const prices = Object.values(menu).map(Number).filter((n) => !Number.isNaN(n));
-                return prices.length ? Math.min(...prices) : Infinity;
-            } catch {
-                return Infinity;
-            }
-        }
-
-        function applyToolbarView() {
-            if (!resultsList || !initialCards.length) return;
-
-            const query = liveSearchInput ? liveSearchInput.value.trim().toLowerCase() : '';
-            const sortValue = sortSelect ? sortSelect.value : 'default';
-            const ordered = [...initialCards];
-
-            if (sortValue === 'rating-desc') {
-                ordered.sort((a, b) => parseFloat(b.dataset.rating || 0) - parseFloat(a.dataset.rating || 0));
-            } else if (sortValue === 'price-asc') {
-                ordered.sort((a, b) => getCardMinPrice(a) - getCardMinPrice(b));
-            } else if (sortValue === 'price-desc') {
-                ordered.sort((a, b) => getCardMinPrice(b) - getCardMinPrice(a));
-            }
-
-            let visibleCount = 0;
-            ordered.forEach((card) => {
-                const cardId = card.dataset.id || '';
-                const cardCuisine = card.dataset.cuisine || '';
-                const cardText = `${card.textContent} ${card.dataset.menu || ''}`.toLowerCase();
-
-                let matchesCuisine = true;
-                if (activeCuisine === 'favorites') {
-                    matchesCuisine = favorites.includes(cardId);
-                } else if (activeCuisine !== 'all') {
-                    matchesCuisine = cardCuisine === activeCuisine;
-                }
-
-                const matchesQuery = !query || cardText.includes(query);
-                const visible = matchesCuisine && matchesQuery;
-
-                card.style.display = visible ? '' : 'none';
-                if (visible) visibleCount += 1;
-
-                resultsList.append(card);
-            });
-
-            let emptyMsg = resultsList.querySelector('.empty-results-msg');
-            if (visibleCount === 0) {
-                if (!emptyMsg) {
-                    emptyMsg = document.createElement('div');
-                    emptyMsg.className = 'empty-results-msg';
-                    resultsList.append(emptyMsg);
-                }
-                emptyMsg.textContent = activeCuisine === 'favorites'
-                    ? 'Список обраних закладів порожній. Натисніть на сердечко на будь-якій картці.'
-                    : 'За вашим запитом закладів не знайдено. Спробуйте змінити фільтри.';
-                emptyMsg.hidden = false;
-            } else if (emptyMsg) {
-                emptyMsg.hidden = true;
-            }
-        }
-
         document.querySelectorAll('.fav-btn').forEach((btn) => {
             btn.addEventListener('click', (event) => {
                 event.preventDefault();
@@ -474,26 +415,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 saveFavorites(favorites);
                 syncFavButtons();
-                applyToolbarView();
+                document.dispatchEvent(new Event('foodmap:favorites-changed'));
             });
         });
-
-        cuisinePills.forEach((pill) => {
-            pill.addEventListener('click', () => {
-                cuisinePills.forEach((p) => p.classList.remove('is-active'));
-                pill.classList.add('is-active');
-                activeCuisine = pill.dataset.filterCuisine || 'all';
-                applyToolbarView();
-            });
-        });
-
-        if (sortSelect) {
-            sortSelect.addEventListener('change', applyToolbarView);
-        }
-
-        if (liveSearchInput) {
-            liveSearchInput.addEventListener('input', applyToolbarView);
-        }
 
         syncFavButtons();
     }
@@ -665,7 +589,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
             if (!emailPattern.test(emailValue)) {
-                setFieldError(emailInput, 'Введіть коректний Email (наприклад: name@example.com).');
+                setFieldError(emailInput, 'Введіть коректну електронну адресу.');
                 isValid = false;
             }
 
@@ -719,21 +643,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // =========================================================================
     // Інтерактивне видалення рядків в адмін-панелі + Fallback бургер-меню
     // =========================================================================
-    function initAdminTableActions() {
-        document.querySelectorAll('.table-wrapper .btn-danger').forEach((btn) => {
-            btn.addEventListener('click', () => {
-                const row = btn.closest('tr');
-                if (!row) return;
-                const dishCell = row.querySelector('td[data-label="Страва"]');
-                const dishName = dishCell ? dishCell.textContent.trim() : 'Позицію';
-                row.style.opacity = '0';
-                setTimeout(() => {
-                    row.remove();
-                    showToast(`«${dishName}» видалено з меню`);
-                }, 220);
-            });
-        });
-    }
 
     function initBurgerFallback() {
         const toggle = document.querySelector('.nav-toggle');
@@ -748,6 +657,11 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+    renderDishCategories();
+    syncFeaturedCards();
+    window.addEventListener('pageshow', event => { if (event.persisted) syncFeaturedCards(); });
+    window.addEventListener('storage', event => { if (event.key === null || event.key.startsWith('foodmap_reviews_')) syncFeaturedCards(); });
+    initCardNavigation();
     styleTargetElements();
     appendDynamicNote();
     renderCurrentDateInFooter();
@@ -761,6 +675,5 @@ document.addEventListener('DOMContentLoaded', () => {
     initNavHoverHighlight();
     initFontSizeKeyboardControl();
     initContactFormValidation();
-    initAdminTableActions();
     initBurgerFallback();
 });

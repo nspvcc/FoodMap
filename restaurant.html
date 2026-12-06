@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Заклад — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/catalog.js"></script>
     <script src="js/menu.js"></script>
     <script src="js/validation.js" defer></script>
     <script src="js/restaurant.js" defer></script>
@@ -22,15 +23,13 @@
         <nav id="main-nav" class="site-nav" aria-label="Головна навігація">
             <ul>
                 <li><a href="index.html">Головна</a></li>
-                <li><a href="search.html">Пошук</a></li>
-                <li><a href="restaurant.html" aria-current="page">Заклад</a></li>
+                <li><a href="search.html" aria-current="page">Пошук</a></li>
                 <li><a href="about.html">Про проєкт</a></li>
                 <li><a href="contacts.html">Контакти</a></li>
             </ul>
         </nav>
         <div class="header-actions">
             <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
-            <a class="nav-login-pill" href="login.html">Увійти</a>
         </div>
     </header>
 
@@ -49,9 +48,14 @@
                 <div class="restaurant-left">
                     <section class="info-section">
                         <h2>Основна інформація</h2>
-                        <p><strong>Рейтинг:</strong> <span id="restaurant-rating">4.8 / 5.0</span></p>
-                        <p><strong>Адреса:</strong> <span id="restaurant-address">вул. Рогнідинська, 2, Київ</span></p>
-                        <p class="no-margin"><span id="restaurant-description">Заклад із добірним меню популярних страв у центрі Києва.</span></p>
+                        <p><strong>Рейтинг:</strong> <span id="restaurant-rating"></span></p>
+                        <p><strong>Адреса:</strong> <span id="restaurant-address"></span></p>
+                        <p><span id="restaurant-description"></span></p>
+                        <div class="official-site-panel">
+                            <span class="official-site-caption">Актуальне меню та інформація від закладу</span>
+                            <a id="restaurant-website" href="#" class="btn-primary official-site-link" target="_blank" rel="noopener noreferrer" hidden>Офіційний сайт / меню <span aria-hidden="true">↗</span></a>
+                            <a id="restaurant-map" href="#" class="official-map-link" target="_blank" rel="noopener noreferrer" hidden>Переглянути на карті <span aria-hidden="true">↗</span></a>
+                        </div>
                     </section>
 
                     <section class="menu-section">
@@ -62,12 +66,10 @@
 
                 <section class="reviews-section">
                     <h2>Відгуки відвідувачів</h2>
-                    <div class="review-sample">
-                        <strong>Яна:</strong> «Дуже смачний борщ! Рекомендую.» <strong>(<svg class="icon icon-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 5/5)</strong>
-                    </div>
+                    <div id="reviews-list" aria-live="polite"></div>
 
                     <h3>Залишити відгук</h3>
-                    <form action="#" method="POST" class="needs-validation">
+                    <form id="review-form" class="needs-validation" novalidate>
                         <p class="form-summary" role="alert"></p>
 
                         <div class="form-group">

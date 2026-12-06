@@ -1376,7 +1376,7 @@ input[type="range"] {
     box-shadow: var(--shadow-sm);
 }
 
-address.card {
+.contacts-grid address {
     font-style: normal;
 }
 
@@ -1512,11 +1512,7 @@ tbody tr:hover {
 }
 
 .js-dynamic-note {
-    margin: 2.25rem 0 0;
-    padding: 0.85rem 1.25rem;
-    border-radius: var(--radius-sm);
-    background: var(--bg-surface);
-    border: 1px dashed rgba(249, 115, 22, 0.45);
+    margin: 1.5rem 0 0;
     color: var(--text-secondary);
     font-size: 0.9rem;
     text-align: center;
@@ -1674,6 +1670,7 @@ footer {
     margin: 0;
 }
 
+.footer-col h2,
 .footer-col h3 {
     color: #F8FAFC;
     font-size: 0.95rem;
@@ -1953,3 +1950,55 @@ body.dark-theme footer {
         color: var(--text-muted);
     }
 }
+
+/* Виправлення поведінки hidden та компактність каталогу. */
+[hidden] { display: none !important; }
+header { padding-inline: max(1rem, calc((100% - var(--container-max)) / 2)); }
+header .logo img { height: 52px; }
+.search-page .results-list { grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr)); }
+.search-page .card-media { aspect-ratio: 16 / 10; }
+.search-page .dish-price p { margin: 0 0 .4rem; color: var(--text-secondary); font-size: .8rem; }
+.search-page .dish-chip strong { color: var(--brand-hover); }
+@media (min-width: 1100px) { .search-page .results-list { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .search-page .results-list { grid-template-columns: 1fr; } }
+
+/* Розширений каталог: категорії страв і компактні фото меню. */
+.category-strip { grid-template-columns: repeat(4,minmax(0,1fr)); gap: .85rem; }
+.category-card { flex-direction: column; align-items: flex-start; padding: .55rem; gap: .5rem; }
+.category-card .category-thumb { width: 100%; height: auto; aspect-ratio: 16/9; border-radius: .65rem; }
+.category-card > div { padding: .25rem .4rem .4rem; }
+.category-symbol { display:grid; place-items:center; background: #fff0da; color:#c2410c; }
+.category-symbol svg { width:30%; height:50%; }
+.catalog-disclaimer { color: var(--text-muted); font-size: .82rem; margin: 0 0 1.2rem; }
+.dish-category-control { display:flex; align-items:center; gap:.75rem; margin:.6rem 0; font-size:.85rem; }
+.dish-category-control select { width:auto; max-width:100%; }
+.menu-dish-label { display:flex; align-items:center; gap:.8rem; min-width:0; }
+.menu-dish-photo { width:72px; height:60px; border-radius: .6rem; object-fit:cover; flex-shrink:0; }
+.menu-list .price { white-space:nowrap; }
+@media(max-width:850px) { .category-strip { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:520px) { .category-strip { grid-template-columns:repeat(2,minmax(0,1fr)); } .dish-category-control { flex-wrap:wrap; } .menu-dish-photo {width:54px;height:48px;} }
+
+.catalog-search-form { display:grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) auto; align-items:end; gap:.85rem; padding:1rem; background:var(--bg-surface); border:1px solid var(--border-hairline); border-radius:var(--radius-md); margin-bottom:1.25rem; }
+.catalog-search-form .form-group { margin:0; }
+.catalog-search-form button { min-height:44px; white-space:nowrap; }
+.qv-modal { max-height:calc(100dvh - 2.5rem); overflow-y:auto; }
+.qv-media { height:clamp(130px,24vh,220px); }
+.qv-actions { flex-wrap:wrap; }
+@media(max-width:680px) { .catalog-search-form {grid-template-columns:1fr;} }
+
+/* Рейтинг з двома незалежними межами та перехід з усієї картки. */
+.rating-range {border:0; padding:0; margin:0; min-width:0;}
+.rating-range legend {font-weight:700; margin-bottom:.55rem; padding:0;}
+.rating-fields {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem;}
+.rating-fields label {font-size:.8rem; margin-bottom:.3rem; color:var(--text-muted);}
+.rating-fields input {width:100%; min-width:0;}
+.clickable-card {cursor:pointer;}
+.clickable-card :is(button,a) {cursor:pointer;}
+.clickable-card:focus-within {outline:2px solid var(--brand); outline-offset:3px;}
+.official-site-panel {display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; margin-top:1.1rem; padding-top:1rem; border-top:1px solid var(--border-hairline);}
+.official-site-caption {flex-basis:100%; font-size:.85rem; color:var(--text-muted);}
+.official-site-link {display:inline-flex; gap:.45rem; align-items:center; justify-content:center; text-decoration:none;}
+.official-map-link {font-size:.85rem; font-weight:600; color:var(--brand-hover);}
+.qv-actions .official-site-link {font-size:.85rem;}
+.menu-dish-photo {width:90px;height:66px;}
+@media(max-width:520px) {.menu-dish-photo {width:60px;height:50px;} .official-site-panel .official-site-link {width:100%;}}

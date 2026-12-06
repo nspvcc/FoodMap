@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Контакти — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/catalog.js"></script>
     <script src="js/menu.js"></script>
 </head>
 <body>
@@ -21,14 +22,12 @@
             <ul>
                 <li><a href="index.html">Головна</a></li>
                 <li><a href="search.html">Пошук</a></li>
-                <li><a href="restaurant.html">Заклад</a></li>
                 <li><a href="about.html">Про проєкт</a></li>
                 <li><a href="contacts.html" aria-current="page">Контакти</a></li>
             </ul>
         </nav>
         <div class="header-actions">
             <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
-            <a class="nav-login-pill" href="login.html">Увійти</a>
         </div>
     </header>
 
@@ -40,15 +39,18 @@
             </div>
 
             <div class="contacts-grid">
-                <address class="card">
+                <div class="card">
                     <h2>Контактна інформація</h2>
-                    <p><strong>Email:</strong> <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
-                    <p><strong>Місто:</strong> Київ, Україна</p>
-                    <p class="no-margin"><strong>Команда проєкту:</strong> Малащенко Я. А., Петрашевич А. О.</p>
-                </address>
+                    <address>
+                        <p><strong>Email:</strong> <a href="mailto:support@foodmap.kyiv.ua">support@foodmap.kyiv.ua</a></p>
+                        <p><strong>Місто:</strong> Київ, Україна</p>
+                        <p class="no-margin"><strong>Команда проєкту:</strong> Малащенко Я. А., Петрашевич А. О.</p>
+                    </address>
+                </div>
 
                 <div class="contact-form-card">
                     <h2>Форма зворотного зв'язку</h2>
+                    <p class="filter-hint">Форма працює локально, без надсилання даних.</p>
                     <form id="contact-form" action="#" method="POST" class="contact-form" novalidate>
                         <p class="form-summary" role="alert"></p>
 

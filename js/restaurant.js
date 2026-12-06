@@ -1,85 +1,66 @@
-/* Демонстраційні дані закладів. Меню та ціни тут узгоджені з картками пошуку. */
-document.addEventListener('DOMContentLoaded', function () {
-    var restaurants = {
-    "puzata": {
-        "name": "Пузата Хата",
-        "rating": "4.5",
-        "address": "Київ, Дарницький район",
-        "description": "Демонстраційна сторінка закладу.",
-        "menu": {
-            "борщ": 95,
-            "піца": 145,
-            "вареники": 110
-        }
-    },
-    "chornomorka": {
-        "name": "Чорноморка",
-        "rating": "4.7",
-        "address": "Київ, Дарницький район",
-        "description": "Демонстраційна сторінка закладу.",
-        "menu": {
-            "піца з морепродуктами": 245,
-            "рибний суп": 190,
-            "салат": 165
-        }
-    },
-    "gastrofamily": {
-        "name": "GastroFamily Market",
-        "rating": "4.6",
-        "address": "Київ, Дарницький район",
-        "description": "Демонстраційна сторінка закладу.",
-        "menu": {
-            "борщ": 120,
-            "піца": 175,
-            "паста": 185,
-            "салат": 130
-        }
-    },
-    "nemarket": {
-        "name": "Nemarket",
-        "rating": "4.3",
-        "address": "Київ, Дарницький район",
-        "description": "Демонстраційна сторінка закладу.",
-        "menu": {
-            "піца": 210,
-            "борщ": 130,
-            "паста": 195
-        }
-    },
-    "pervak": {
-        "name": "Pervak",
-        "rating": "4.8",
-        "address": "вул. Рогнідинська, 2, Київ",
-        "description": "Демонстраційна сторінка закладу.",
-        "menu": {
-            "борщ із салом та пампушками": 180,
-            "вареники з картоплею": 140,
-            "котлета по-київськи": 220
-        }
-    }
-};
-    var id = new URLSearchParams(window.location.search).get('id') || 'pervak';
-    var restaurant = restaurants[id];
-    var title = document.getElementById('restaurant-name');
-    if (!restaurant) {
-        title.textContent = 'Заклад не знайдено';
-        document.getElementById('restaurant-menu').innerHTML = '<li>Перейдіть до результатів пошуку та оберіть заклад.</li>';
+/* Детальна сторінка та локальні відгуки конкретного закладу. */
+document.addEventListener('DOMContentLoaded', () => {
+    const { catalog, read, write } = FoodMap;
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const back = params.get('back');
+    if (back && /^search\.html\?[^\r\n]*$/.test(back)) document.querySelector('.back-link').href = back;
+    if (!Object.hasOwn(catalog, id)) {
+        const message = document.createElement('h1'); message.textContent = 'Оберіть заклад із результатів пошуку';
+        document.getElementById('restaurant-details').replaceChildren(message);
         return;
     }
-    document.title = restaurant.name + ' - FoodMap';
-    title.textContent = restaurant.name;
-    document.getElementById('restaurant-rating').textContent = restaurant.rating + '/5';
-    document.getElementById('restaurant-address').textContent = restaurant.address;
-    document.getElementById('restaurant-description').textContent = restaurant.description;
-    var list = document.getElementById('restaurant-menu');
-    Object.entries(restaurant.menu).forEach(function (entry) {
-        var li = document.createElement('li');
-        var name = document.createElement('span');
-        var price = document.createElement('span');
-        name.textContent = entry[0].charAt(0).toLocaleUpperCase('uk') + entry[0].slice(1);
-        price.className = 'price';
-        price.textContent = entry[1] + ' грн';
-        li.append(name, price);
-        list.appendChild(li);
+    const item = catalog[id];
+    document.title = `${item.name} — FoodMap`;
+    document.getElementById('restaurant-name').textContent = item.name;
+    const ratingDisplay = document.getElementById('restaurant-rating');
+    document.getElementById('restaurant-address').textContent = item.address;
+    document.getElementById('restaurant-description').textContent = `${item.cuisine}. Меню, ціни та початковий рейтинг умовні. Фото ілюстративні.`;
+    const website = document.getElementById('restaurant-website');
+    if (FoodMap.isOfficialLink(item.website)) { website.href=item.website; website.hidden=false; }
+    const map = document.getElementById('restaurant-map');
+    map.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(item.name+' '+item.address); map.hidden=false;
+    const menu = document.getElementById('restaurant-menu');
+    for (const [dish, price] of Object.entries(item.menu)) {
+        const li = document.createElement('li');
+        const label = document.createElement('span'); label.className='menu-dish-label';
+        const photo = FoodMap.dishPhoto(dish);
+        if (photo) { const img=document.createElement('img'); img.src=photo; img.alt='Ілюстрація: '+dish; img.className='menu-dish-photo'; img.loading='lazy'; label.append(img); }
+        const name=document.createElement('span');name.textContent=dish;label.append(name);
+        const amount = document.createElement('span'); amount.className = 'price'; amount.textContent = `${price} грн`;
+        li.append(label, amount); menu.append(li);
+    }
+    if (!menu.children.length) { const li=document.createElement('li'); li.textContent='Меню поки не додано.'; menu.append(li); }
+    const key = `foodmap_reviews_${id}`;
+    let reviews = FoodMap.getReviews(id);
+    const list = document.getElementById('reviews-list');
+    function renderReviews() {
+        ratingDisplay.textContent = FoodMap.ratingLabel(FoodMap.getRating(id, item, reviews));
+        list.replaceChildren();
+        if (!reviews.length) { const p=document.createElement('p'); p.textContent='Відгуків поки немає. Будьте першими!'; list.append(p); }
+        for (const review of reviews) {
+            const div=document.createElement('div'); div.className='review-sample';
+            const author=document.createElement('strong'); author.textContent=`${review.name} · ${review.rating}/5`;
+            const body=document.createElement('p'); body.textContent=review.text;
+            div.append(author, body); list.append(div);
+        }
+    }
+    const form=document.getElementById('review-form');
+    const name=document.getElementById('reviewer-name');
+    const text=document.getElementById('review-text');
+    const rating=document.getElementById('rating');
+    const summary=form.querySelector('.form-summary');
+    renderReviews();
+    function refreshReviews() { reviews = FoodMap.getReviews(id); renderReviews(); }
+    window.addEventListener('pageshow', event => { if (event.persisted) refreshReviews(); });
+    window.addEventListener('storage', event => { if (event.key === null || event.key === key) refreshReviews(); });
+    for (const [field,min] of [[name,2],[text,10]]) field.addEventListener('input',()=>field.setCustomValidity(field.value.trim().length<min ? `Мінімум ${min} символів.` : ''));
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (name.value.trim().length<2 || text.value.trim().length<10 || !form.checkValidity() || !['1','2','3','4','5'].includes(rating.value)) { summary.textContent='Введіть ім’я (від 2 символів) та відгук (від 10 символів).'; return; }
+        const review={name:name.value.trim(),text:text.value.trim(),rating:+rating.value};
+        const next=[review,...FoodMap.getReviews(id)];
+        if (!write(key,next)) { summary.textContent='Не вдалося зберегти відгук у браузері.'; return; }
+        reviews=next; renderReviews(); form.reset(); name.setCustomValidity(''); text.setCustomValidity(''); summary.textContent='Відгук додано!';
     });
 });

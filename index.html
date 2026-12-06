@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FoodMap — Пошук закладів Києва за стравами</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/catalog.js"></script>
     <script src="js/menu.js"></script>
     <script src="js/validation.js" defer></script>
 </head>
@@ -22,14 +23,12 @@
             <ul>
                 <li><a href="index.html" aria-current="page">Головна</a></li>
                 <li><a href="search.html">Пошук</a></li>
-                <li><a href="restaurant.html">Заклад</a></li>
                 <li><a href="about.html">Про проєкт</a></li>
                 <li><a href="contacts.html">Контакти</a></li>
             </ul>
         </nav>
         <div class="header-actions">
             <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
-            <a class="nav-login-pill" href="login.html">Увійти</a>
         </div>
     </header>
 
@@ -38,12 +37,12 @@
             <div class="hero-content">
                 <div class="hero-badge"><svg class="icon icon-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg> Київ • Пошук ресторанів за стравами</div>
                 <h1>Знайди місце, де є <span>саме те</span>, що хочеться з'їсти</h1>
-                <p class="hero-subtitle">Введіть улюблену страву та район Києва — ми миттєво підберемо заклади з актуальними цінами та рейтингом.</p>
+                <p class="hero-subtitle">Оберіть страву та район Києва, щоб знайти відповідні заклади.</p>
 
                 <form action="search.html" method="GET" class="search-form needs-validation">
                     <div class="form-group">
                         <label for="dish-input">Що ви хочете з'їсти?</label>
-                        <input type="text" id="dish-input" name="dish" placeholder="Наприклад: борщ, піца, вареники" minlength="2" required>
+                        <input type="text" id="dish-input" name="dish" placeholder="Наприклад: борщ, суші, карбонара" minlength="2" required>
                     </div>
 
                     <div class="form-group">
@@ -73,6 +72,9 @@
                     <button type="button" class="chip-btn" data-dish="вареники">Вареники</button>
                     <button type="button" class="chip-btn" data-dish="паста">Паста</button>
                     <button type="button" class="chip-btn" data-dish="салат">Салат</button>
+                    <button type="button" class="chip-btn" data-dish="суші">Суші</button>
+                    <button type="button" class="chip-btn" data-dish="хінкалі">Хінкалі</button>
+                    <button type="button" class="chip-btn" data-dish="сирники">Сирники</button>
                 </div>
             </div>
         </section>
@@ -106,43 +108,8 @@
                 <h2>Обирайте за настроєм</h2>
                 <a href="search.html">Увесь каталог <svg class="icon icon-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
             </div>
-            <div class="category-strip">
-                <a class="category-card" href="search.html?dish=%D0%B1%D0%BE%D1%80%D1%89">
-                    <img class="category-thumb" src="images/dish-puzata.jpg" alt="Борщ" loading="lazy">
-                    <div>
-                        <strong>Борщ</strong>
-                        <small>від 95 ₴</small>
-                    </div>
-                </a>
-                <a class="category-card" href="search.html?dish=%D0%BF%D1%96%D1%86%D0%B0">
-                    <img class="category-thumb" src="images/dish-gastrofamily.jpg" alt="Піца" loading="lazy">
-                    <div>
-                        <strong>Піца</strong>
-                        <small>від 145 ₴</small>
-                    </div>
-                </a>
-                <a class="category-card" href="search.html?dish=%D0%BF%D0%B0%D1%81%D1%82%D0%B0">
-                    <img class="category-thumb" src="images/dish-nemarket.jpg" alt="Паста" loading="lazy">
-                    <div>
-                        <strong>Паста</strong>
-                        <small>від 185 ₴</small>
-                    </div>
-                </a>
-                <a class="category-card" href="search.html?dish=%D0%BC%D0%BE%D1%80%D0%B5%D0%BF%D1%80%D0%BE%D0%B4%D1%83%D0%BA%D1%82%D0%B8">
-                    <img class="category-thumb" src="images/dish-chornomorka.jpg" alt="Морепродукти" loading="lazy">
-                    <div>
-                        <strong>Морепродукти</strong>
-                        <small>від 190 ₴</small>
-                    </div>
-                </a>
-                <a class="category-card" href="search.html?dish=%D0%B2%D0%B0%D1%80%D0%B5%D0%BD%D0%B8%D0%BA%D0%B8">
-                    <img class="category-thumb" src="images/dish-pervak.jpg" alt="Українська кухня" loading="lazy">
-                    <div>
-                        <strong>Українська</strong>
-                        <small>від 110 ₴</small>
-                    </div>
-                </a>
-            </div>
+            <div class="category-strip" id="dish-categories"></div>
+            <p class="catalog-disclaimer">Меню, ціни та початкові рейтинги умовні. Фото ілюстративні.</p>
         </section>
 
         <section>
@@ -195,18 +162,18 @@
                     </div>
                 </article>
 
-                <article class="restaurant-card" data-id="gastrofamily">
+                <article class="restaurant-card" data-id="barsuk">
                     <div class="card-media">
-                        <img class="restaurant-card-image" src="images/dish-gastrofamily.jpg" alt="Страви у GastroFamily Market" loading="lazy">
-                        <span class="card-badge-tag">Фудхолл</span>
+                        <img class="restaurant-card-image" src="images/dish-gastrofamily.jpg" alt="Страви у Барсук" loading="lazy">
+                        <span class="card-badge-tag">Домашня кухня</span>
                         <div class="card-media-right">
                             <span class="card-badge-rating"><svg class="icon icon-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg> 4.6</span>
-                            <button type="button" class="fav-btn" data-fav-id="gastrofamily" aria-pressed="false" aria-label="Додати GastroFamily Market в обране"><svg class="icon icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
+                            <button type="button" class="fav-btn" data-fav-id="barsuk" aria-pressed="false" aria-label="Додати Барсук в обране"><svg class="icon icon-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg></button>
                         </div>
-                        <button type="button" class="quick-view-btn" data-qv-id="gastrofamily"><svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Швидкий перегляд</button>
+                        <button type="button" class="quick-view-btn" data-qv-id="barsuk"><svg class="icon icon-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Швидкий перегляд</button>
                     </div>
                     <div class="card-body">
-                        <h3><a href="restaurant.html?id=gastrofamily">GastroFamily Market</a></h3>
+                        <h3><a href="restaurant.html?id=barsuk">Барсук</a></h3>
                         <p class="card-address"><svg class="icon icon-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg> Київ, Дарницький район</p>
                         <div class="dish-price">
                             <div class="dish-chips">
@@ -224,13 +191,13 @@
             <div class="accordion-header">
                 <div>
                     <h2>Корисні поради щодо пошуку страв</h2>
-                    <p class="no-margin">Дізнайтеся, як точніше налаштувати фільтри та користуватись сервісом.</p>
+                    <p class="no-margin">Пошук за стравами та бюджетом.</p>
                 </div>
                 <button type="button" class="accordion-toggle" aria-expanded="false" aria-controls="search-tips-content">Показати більше</button>
             </div>
             <div id="search-tips-content" class="accordion-content" hidden>
-                <p>Вводьте одну або кілька страв через кому (наприклад, «борщ, вареники»), а на сторінці результатів обмежуйте діапазон цін, сортуйте за рейтингом, відкривайте швидкий перегляд і зберігайте улюблені заклади.</p>
-                <p class="no-margin">Для зручності перегляду перемикайте темну або світлу тему у верхній панелі та змінюйте розмір шрифту клавішами <strong>ArrowUp</strong> / <strong>ArrowDown</strong>.</p>
+                <p>Вкажіть кілька страв через кому, щоб знайти заклади, де є всі ці страви.</p>
+                <p class="no-margin">Збережіть цікаві заклади в обране, щоб повернутися до них пізніше.</p>
             </div>
         </section>
     </main>
