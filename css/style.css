@@ -2019,3 +2019,6 @@ header .logo img { height: 52px; }
 .footer-admin-link:hover, .footer-admin-link:focus-visible { border-color:#fb923c; background:rgba(249,115,22,.10); color:#fff; }
 .footer-admin .footer-admin-note { margin-top:.75rem; }
 @media(max-width:600px) { .footer-inner { grid-template-columns:1fr; } }
+
+.admin-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+#add-restaurant textarea { width: 100%; min-height: 3rem; }
