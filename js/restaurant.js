@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const id = params.get('id');
     const back = params.get('back');
     if (back && /^search\.html\?[^\r\n]*$/.test(back)) document.querySelector('.back-link').href = back;
-    if (!Object.hasOwn(catalog, id)) {
+    if (!Object.hasOwn(catalog, id) || catalog[id].active===false) {
         const message = document.createElement('h1'); message.textContent = FMt("Оберіть заклад із результатів пошуку");
         document.getElementById('restaurant-details').replaceChildren(message);
         return;
@@ -15,7 +15,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('restaurant-name').textContent = FMt(item.name);
     const ratingDisplay = document.getElementById('restaurant-rating');
     document.getElementById('restaurant-address').textContent = FMt(item.address);
-    document.getElementById('restaurant-description').textContent = `${FMt(item.cuisine)}. ${FMt('Меню, ціни та початковий рейтинг умовні. Фото ілюстративні.')}`;
+    document.getElementById('restaurant-description').textContent = `${item.description ? item.description+". " : ""}${FMt(item.cuisine)}. ${FMt('Меню, ціни та початковий рейтинг умовні. Фото ілюстративні.')}`;
+    if(item.hours){const p=document.createElement('p');p.textContent=FMt('Години роботи')+': '+item.hours;document.getElementById('restaurant-address').parentElement.after(p);}
     const website = document.getElementById('restaurant-website');
     if (FoodMap.isOfficialLink(item.website)) { website.href=item.website; website.hidden=false; }
     const map = document.getElementById('restaurant-map');

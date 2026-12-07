@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const icon = document.createElement('span'); icon.className = 'category-thumb category-symbol'; icon.setAttribute('aria-hidden','true');
                 icon.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 8h12v7a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM17 9h2a2 2 0 0 1 0 4h-2M3 21h17M9 3v3m4-3v3"/></svg>'; card.append(icon);
             }
-            const prices=Object.values(RESTAURANT_DATA).flatMap(item=>Object.entries(item.menu).filter(([name])=>FoodMap.categoryMatches(name,id)).map(([,price])=>+price));
+            const prices=Object.values(RESTAURANT_DATA).filter(item=>item.active!==false).flatMap(item=>Object.entries(item.menu).filter(([name])=>FoodMap.categoryMatches(name,id)).map(([,price])=>+price));
             const text=document.createElement('div'), title=document.createElement('strong'), sub=document.createElement('small');
             title.textContent=FMt(category.label); sub.textContent=prices.length ? FMt('від {price} грн',{price:Math.min(...prices)}) : FMt('Поки немає страв');
             text.append(title,sub);card.append(text);grid.append(card);
@@ -66,7 +66,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function syncFeaturedCards() {
         document.querySelectorAll('.featured-grid .restaurant-card').forEach(card => {
             const item = RESTAURANT_DATA[card.dataset.id];
-            if (!item) { card.hidden = true; return; }
+            if (!item || item.active===false) { card.hidden = true; return; }
             const image=card.querySelector('img'); if(image) { image.src=item.img; image.alt=FMt('Ілюстративне фото страви — {name}',{name:FMt(item.name)}); }
             const badge=card.querySelector('.card-badge-tag'); if(badge) badge.textContent=FMt(item.cuisine);
             const rating=card.querySelector('.card-badge-rating');
@@ -198,7 +198,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const heroImg = document.getElementById('restaurant-hero-img');
         const id = new URLSearchParams(location.search).get('id');
         const item = Object.hasOwn(RESTAURANT_DATA, id) ? RESTAURANT_DATA[id] : null;
-        if (!heroImg || !item) return;
+        if (!heroImg || !item || item.active===false) return;
         heroImg.src = item.img;
         heroImg.alt = FMt('Ілюстративне фото страви — {name}',{name:FMt(item.name)});
     }
@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function openModal(id) {
             const item = Object.hasOwn(RESTAURANT_DATA, id) ? RESTAURANT_DATA[id] : null;
-            if (!item) return;
+            if (!item || item.active===false) return;
 
             imgEl.src = item.img;
             imgEl.alt = FMt('Ілюстративне фото страви — {name}',{name:FMt(item.name)});

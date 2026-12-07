@@ -486,6 +486,7 @@ const FoodMap = (() => {
         return `${rating.value.toFixed(1)}/5 · ${rating.count ? t('Оцінок FoodMap: {count}',{count:rating.count}) : t('Демонстраційний рейтинг')}`;
     }
     function matchesRestaurant(id, item, state) {
+        if (item.active === false) return [];
         const items = matchingItems(item, state.queries, state.applied, state.category);
         const cuisineMatches = state.cuisine === 'all' || (state.cuisine === 'favorites' ? state.favorites.includes(id) : cuisineKey(item) === state.cuisine);
         const rating = getRating(id, item).value;

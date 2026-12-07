@@ -19,9 +19,48 @@ document.addEventListener('DOMContentLoaded', () => {
     for (const [value,label] of Object.entries(districts)) if(value!=='any') byId('rest-district').add(new Option(FMt(label),value));
     function commit(next,form,message) {
         if (!write(FoodMap.catalogKey,next)) {notify(form,FMt("Не вдалося зберегти зміни.")); return false;}
+        for (const id of Object.keys(catalog)) if (!Object.hasOwn(next,id)) delete catalog[id];
         Object.assign(catalog,next); render(); return true;
     }
+    let editing = null;
+    function resetEditor() {
+        editing = null; add.reset();
+        byId('restaurant-form-title').textContent=FMt('Додати новий заклад');
+        byId('rest-submit').textContent=FMt('Додати заклад');
+        byId('rest-cancel').hidden=true;
+    }
+    byId('rest-cancel').addEventListener('click',()=>{resetEditor();notify(add,'');});
+    function edit(id,item) {
+        editing=id;
+        for (const [field,key] of Object.entries({name:'name',address:'address',rating:'rating',website:'website',district:'district',cuisine:'cuisine',description:'description',hours:'hours',image:'img'})) byId('rest-'+field).value=item[key]??'';
+        byId('restaurant-form-title').textContent=FMt('Редагувати заклад');
+        byId('rest-submit').textContent=FMt('Зберегти зміни');
+        byId('rest-cancel').hidden=false; notify(add,''); byId('rest-name').focus();
+    }
+    function renderRestaurants() {
+        const body=byId('admin-restaurants'); body.replaceChildren();
+        for (const [id,item] of Object.entries(catalog)) {
+            const row=document.createElement('tr');
+            for (const [label,value] of [['Заклад',FMt(item.name)],['Адреса',FMt(item.address)],['Статус',FMt(item.active===false?'Неактивний':'Активний')]]) {
+                const td=document.createElement('td');td.dataset.label=FMt(label);td.textContent=value;row.append(td);
+            }
+            const td=document.createElement('td');td.dataset.label=FMt('Дія');td.className='admin-actions';
+            const button=(label,action,danger=false)=>{const b=document.createElement('button');b.type='button';b.textContent=FMt(label);if(danger)b.className='btn-danger';b.addEventListener('click',action);td.append(b);};
+            button('Редагувати',()=>edit(id,item));
+            button(item.active===false?'Активувати':'Деактивувати',()=>{
+                const next=structuredClone(catalog);next[id].active=item.active===false;
+                if(commit(next,add))notify(add,FMt('Статус закладу оновлено.'));
+            });
+            button('Видалити',()=>{
+                if(!confirm(FMt('Видалити заклад {name} разом із меню?',{name:item.name})))return;
+                const next=structuredClone(catalog);delete next[id];
+                if(commit(next,add)){if(editing===id)resetEditor();notify(add,FMt('Заклад видалено.'));}
+            },true);
+            row.append(td);body.append(row);
+        }
+    }
     function render(){
+        renderRestaurants();
         const selected=select.value;
         const placeholder = new Option(FMt("Оберіть заклад"), '', true, true);
         placeholder.disabled = true;
@@ -40,16 +79,19 @@ document.addEventListener('DOMContentLoaded', () => {
         const name=byId('rest-name').value.trim(), address=byId('rest-address').value.trim(), website=byId('rest-website').value.trim();
         if(!FoodMap.isOfficialLink(website)){notify(add,FMt("Вкажіть дійсне HTTPS-посилання на офіційний сайт або меню."));return;}
         if(!name||!address){notify(add,FMt("Заповніть назву й адресу."));return;}
-        if(Object.values(catalog).some(item=>normalize(item.name)===normalize(name)&&normalize(item.address)===normalize(address))){notify(add,FMt("Такий заклад уже існує."));return;}
-        const id=`local-${Date.now()}`;const next=structuredClone(catalog);next[id]={name,address,website,rating:byId('rest-rating').value,district:byId('rest-district').value,cuisine:byId('rest-cuisine').value,img:'images/hero-foodmap.webp',menu:{}};
-        if(commit(next,add)){add.reset();select.value=id;notify(add,FMt("Заклад додано. Тепер додайте страви до меню."));}
+        if(Object.entries(catalog).some(([id,item])=>id!==editing&&normalize(item.name)===normalize(name)&&normalize(item.address)===normalize(address))){notify(add,FMt("Такий заклад уже існує."));return;}
+        const img=byId('rest-image').value.trim()||'images/hero-foodmap.webp';
+        if(!/^images\/[\p{L}\p{N} _.-]+\.(webp|png|jpe?g|svg)$/iu.test(img)){notify(add,FMt('Вкажіть шлях до зображення в папці images.'));return;}
+        const wasEditing=editing!==null;
+        const id=editing||`local-${Date.now()}`;const next=structuredClone(catalog);
+        next[id]={...next[id],name,address,website,rating:byId('rest-rating').value,district:byId('rest-district').value,cuisine:byId('rest-cuisine').value,img,description:byId('rest-description').value.trim(),hours:byId('rest-hours').value.trim(),menu:next[id]?.menu||{}};
+        if(commit(next,add)){resetEditor();select.value=id;notify(add,FMt(wasEditing?'Зміни закладу збережено.':'Заклад додано. Тепер додайте страви до меню.'));}
     });
     dish.addEventListener('submit',e=>{
         e.preventDefault();if(!dish.checkValidity())return;
         const id=select.value,name=FoodMap.canonicalDish(byId('dish-name').value.trim()),price=+byId('dish-cost').value;
         if(!name||!Object.hasOwn(catalog,id)||['__proto__','constructor','prototype'].includes(name)){notify(dish,FMt("Вкажіть коректну назву страви."));return;}
         const next=structuredClone(catalog);const existing=Object.keys(next[id].menu).find(key=>normalize(key)===normalize(name));next[id].menu[existing||name]=price;
-        if (id.startsWith('local-') && FoodMap.dishPhoto(name, id)) next[id].img=FoodMap.dishPhoto(name, id);
         if(commit(next,dish)){dish.reset();select.value=id;notify(dish,FMt("Меню оновлено."));}
     });render();
 });

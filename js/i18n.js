@@ -1,6 +1,26 @@
 /* Ukrainian / English localization. Catalog keys and stored user data are language-independent. */
 const FoodMapI18n = (() => {
     const dictionary = {
+
+    "Опис закладу": "Restaurant description",
+    "Години роботи": "Opening hours",
+    "Обкладинка (файл із папки images)": "Cover (file in images folder)",
+    "Скасувати редагування": "Cancel editing",
+    "Керування закладами": "Manage restaurants",
+    "Статус": "Status",
+    "Активний": "Active",
+    "Неактивний": "Inactive",
+    "Редагувати": "Edit",
+    "Редагувати заклад": "Edit restaurant",
+    "Зберегти зміни": "Save changes",
+    "Активувати": "Activate",
+    "Деактивувати": "Deactivate",
+    "Статус закладу оновлено.": "Restaurant status updated.",
+    "Видалити заклад {name} разом із меню?": "Delete {name} and its menu?",
+    "Заклад видалено.": "Restaurant deleted.",
+    "Вкажіть шлях до зображення в папці images.": "Enter an image path in the images folder.",
+    "Зміни закладу збережено.": "Restaurant changes saved."
+,
     "Лише для адміністраторів сервісу": "For service administrators only",
     "Адміністрування": "Administration",
     "Пряник": "Gingerbread",
