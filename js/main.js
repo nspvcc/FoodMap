@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             const prices=Object.values(RESTAURANT_DATA).flatMap(item=>Object.entries(item.menu).filter(([name])=>FoodMap.categoryMatches(name,id)).map(([,price])=>+price));
             const text=document.createElement('div'), title=document.createElement('strong'), sub=document.createElement('small');
-            title.textContent=category.label; sub.textContent=prices.length ? `від ${Math.min(...prices)} грн` : 'Поки немає страв';
+            title.textContent=FMt(category.label); sub.textContent=prices.length ? FMt('від {price} грн',{price:Math.min(...prices)}) : FMt('Поки немає страв');
             text.append(title,sub);card.append(text);grid.append(card);
         }
     }
@@ -67,22 +67,22 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.featured-grid .restaurant-card').forEach(card => {
             const item = RESTAURANT_DATA[card.dataset.id];
             if (!item) { card.hidden = true; return; }
-            const image=card.querySelector('img'); if(image) { image.src=item.img; image.alt=`Ілюстративне фото страви — ${item.name}`; }
-            const badge=card.querySelector('.card-badge-tag'); if(badge) badge.textContent=item.cuisine;
+            const image=card.querySelector('img'); if(image) { image.src=item.img; image.alt=FMt('Ілюстративне фото страви — {name}',{name:FMt(item.name)}); }
+            const badge=card.querySelector('.card-badge-tag'); if(badge) badge.textContent=FMt(item.cuisine);
             const rating=card.querySelector('.card-badge-rating');
             if(rating) { const current=FoodMap.getRating(card.dataset.id, item); rating.lastChild.textContent=` ${current.value.toFixed(1)}`; rating.title=FoodMap.ratingLabel(current); rating.setAttribute('aria-label',rating.title); }
-            const link=card.querySelector('h3 a'); if(link) link.textContent=item.name;
+            const link=card.querySelector('h3 a'); if(link) link.textContent=FMt(item.name);
             const address = card.querySelector('.card-address');
-            if (address) address.lastChild.textContent = ` ${item.address}`;
+            if (address) address.lastChild.textContent = ` ${FMt(item.address)}`;
             const chips = card.querySelector('.dish-chips');
             if (!chips) return;
             chips.replaceChildren();
             for (const [dish, price] of Object.entries(item.menu).slice(0,3)) {
                 const chip = document.createElement('span'); chip.className = 'dish-chip';
-                const strong = document.createElement('strong'); strong.textContent = `${price} грн`;
-                chip.append(`${dish} · `, strong); chips.append(chip);
+                const strong = document.createElement('strong'); strong.textContent = FMt('{price} грн',{price});
+                chip.append(`${FMt(dish)} · `, strong); chips.append(chip);
             }
-            if (!chips.children.length) chips.textContent = 'Меню поки не додано.';
+            if (!chips.children.length) chips.textContent = FMt("Меню поки не додано.");
         });
     }
 
@@ -130,10 +130,10 @@ document.addEventListener('DOMContentLoaded', () => {
             main.append(note);
         }
 
-        note.textContent = 'Не знайшли потрібну страву? ';
+        note.textContent = FMt('Не знайшли потрібну страву?') + ' ';
         const link = document.createElement('a');
         link.href = 'contacts.html';
-        link.textContent = 'Напишіть нам.';
+        link.textContent = FMt("Напишіть нам.");
         note.append(link);
     }
 
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!footerBottom) return;
 
         const now = new Date();
-        const formattedDate = now.toLocaleDateString('uk-UA', {
+        const formattedDate = now.toLocaleDateString(FoodMapI18n.locale, {
             day: 'numeric',
             month: 'long',
             year: 'numeric'
@@ -158,7 +158,7 @@ document.addEventListener('DOMContentLoaded', () => {
             footerBottom.append(dateEl);
         }
 
-        dateEl.textContent = `Поточна дата: ${formattedDate}`;
+        dateEl.textContent = FMt('Поточна дата: {date}',{date:formattedDate});
     }
 
     function initAccordions() {
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isExpanded = button.getAttribute('aria-expanded') === 'true';
                 button.setAttribute('aria-expanded', String(!isExpanded));
                 content.hidden = isExpanded;
-                button.textContent = isExpanded ? 'Показати більше' : 'Приховати';
+                button.textContent = isExpanded ? FMt("Показати більше") : FMt("Приховати");
             });
         });
     }
@@ -188,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         chips.forEach((chip) => {
             chip.addEventListener('click', () => {
-                dishInput.value = chip.dataset.dish || chip.textContent.trim();
+                dishInput.value = chip.textContent.trim();
                 dishInput.focus();
             });
         });
@@ -200,7 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const item = Object.hasOwn(RESTAURANT_DATA, id) ? RESTAURANT_DATA[id] : null;
         if (!heroImg || !item) return;
         heroImg.src = item.img;
-        heroImg.alt = `Ілюстративне фото страви — ${item.name}`;
+        heroImg.alt = FMt('Ілюстративне фото страви — {name}',{name:FMt(item.name)});
     }
 
     // =========================================================================
@@ -215,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const backToTop = document.createElement('button');
         backToTop.type = 'button';
         backToTop.className = 'back-to-top';
-        backToTop.setAttribute('aria-label', 'Повернутися вгору');
+        backToTop.setAttribute('aria-label', FMt("Повернутися вгору"));
         backToTop.innerHTML = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg>';
         document.body.append(backToTop);
 
@@ -278,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
         backdrop.innerHTML = `
             <div class="qv-modal">
                 <div class="qv-media">
-                    <img id="qv-img" src="images/background.jpg" alt="">
+                    <img id="qv-img" src="images/background.webp" alt="">
                     <button type="button" class="qv-close" aria-label="Закрити вікно">&times;</button>
                 </div>
                 <div class="qv-body">
@@ -298,6 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
         document.body.append(backdrop);
+        FoodMapI18n.localize(backdrop);
 
         const imgEl = backdrop.querySelector('#qv-img');
         const titleEl = backdrop.querySelector('#qv-title');
@@ -318,11 +319,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!item) return;
 
             imgEl.src = item.img;
-            imgEl.alt = `Ілюстративне фото страви — ${item.name}`;
-            titleEl.textContent = item.name;
+            imgEl.alt = FMt('Ілюстративне фото страви — {name}',{name:FMt(item.name)});
+            titleEl.textContent = FMt(item.name);
             ratingEl.textContent = `★ ${FoodMap.ratingLabel(FoodMap.getRating(id, item))}`;
-            cuisineEl.textContent = item.cuisine;
-            addressEl.textContent = item.address;
+            cuisineEl.textContent = FMt(item.cuisine);
+            addressEl.textContent = FMt(item.address);
             linkEl.href = `restaurant.html?id=${encodeURIComponent(id)}${window.foodmapSearchBack ? `&back=${encodeURIComponent(window.foodmapSearchBack)}` : ''}`;
 
             officialEl.hidden=!FoodMap.isOfficialLink(item.website);
@@ -331,7 +332,7 @@ document.addEventListener('DOMContentLoaded', () => {
             Object.entries(item.menu).forEach(([dish, price]) => {
                 const li = document.createElement('li');
                 const nameSpan = document.createElement('span');
-                nameSpan.textContent = dish;
+                nameSpan.textContent = FMt(dish);
                 const priceStrong = document.createElement('strong');
                 priceStrong.textContent = `${price} ₴`;
                 li.append(nameSpan, priceStrong);
@@ -388,7 +389,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const isFav = favorites.includes(id);
                 btn.classList.toggle('is-favorite', isFav);
                 btn.setAttribute('aria-pressed', String(isFav));
-                btn.title = isFav ? 'Прибрати з обраного' : 'Додати в обране';
+                btn.title = isFav ? FMt("Прибрати з обраного") : FMt("Додати в обране");
             });
 
             const favCounter = document.getElementById('fav-count');
@@ -404,13 +405,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 const id = btn.dataset.favId;
                 if (!id) return;
 
-                const name = (RESTAURANT_DATA[id] && RESTAURANT_DATA[id].name) || 'Заклад';
+                const name = FMt((RESTAURANT_DATA[id] && RESTAURANT_DATA[id].name) || 'Заклад');
                 if (favorites.includes(id)) {
                     favorites = favorites.filter((item) => item !== id);
-                    showToast(`${name} прибрано з обраного`);
+                    showToast(FMt('{name} прибрано з обраного',{name}));
                 } else {
                     favorites.push(id);
-                    showToast(`${name} додано в обране`);
+                    showToast(FMt('{name} додано в обране',{name}));
                 }
 
                 saveFavorites(favorites);
@@ -434,9 +435,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (button) {
                 button.setAttribute('aria-pressed', String(isDark));
+                button.setAttribute('aria-label',FMt(isDark ? 'Світла тема' : 'Темна тема'));
                 button.innerHTML = isDark
-                    ? `${ICON_SUN}<span>Світла тема</span>`
-                    : `${ICON_MOON}<span>Темна тема</span>`;
+                    ? `${ICON_SUN}<span>${FMt('Світла тема')}</span>`
+                    : `${ICON_MOON}<span>${FMt('Темна тема')}</span>`;
             }
         }
 
@@ -450,7 +452,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     : 'dark';
                 localStorage.setItem(STORAGE_KEYS.theme, nextTheme);
                 applyTheme(nextTheme);
-                showToast(nextTheme === 'dark' ? 'Увімкнено темну тему' : 'Увімкнено світлу тему');
+                showToast(nextTheme === 'dark' ? FMt("Увімкнено темну тему") : FMt("Увімкнено світлу тему"));
             });
         }
     }
@@ -496,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.documentElement.style.fontSize = `${currentSize}px`;
                     localStorage.setItem(STORAGE_KEYS.fontSize, String(currentSize));
                 }
-                showToast(`Розмір шрифту: ${currentSize}px`);
+                showToast(FMt('Розмір шрифту: {size}px',{size:currentSize}));
             } else if (event.key === 'ArrowDown') {
                 event.preventDefault();
                 if (currentSize > MIN_SIZE) {
@@ -504,7 +506,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     document.documentElement.style.fontSize = `${currentSize}px`;
                     localStorage.setItem(STORAGE_KEYS.fontSize, String(currentSize));
                 }
-                showToast(`Розмір шрифту: ${currentSize}px`);
+                showToast(FMt('Розмір шрифту: {size}px',{size:currentSize}));
             }
         });
     }
@@ -583,24 +585,24 @@ document.addEventListener('DOMContentLoaded', () => {
             let isValid = true;
 
             if (nameValue.length < 3) {
-                setFieldError(nameInput, "Ім'я має містити мінімум 3 символи.");
+                setFieldError(nameInput, FMt("Ім'я має містити мінімум 3 символи."));
                 isValid = false;
             }
 
             const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
             if (!emailPattern.test(emailValue)) {
-                setFieldError(emailInput, 'Введіть коректну електронну адресу.');
+                setFieldError(emailInput, FMt("Введіть коректну електронну адресу."));
                 isValid = false;
             }
 
             if (messageValue.length < 10) {
-                setFieldError(messageInput, 'Повідомлення має містити щонайменше 10 символів.');
+                setFieldError(messageInput, FMt("Повідомлення має містити щонайменше 10 символів."));
                 isValid = false;
             }
 
             if (!isValid) {
                 if (summaryBox) {
-                    summaryBox.textContent = 'Перевірте правильність заповнення полів форми.';
+                    summaryBox.textContent = FMt("Перевірте правильність заповнення полів форми.");
                     summaryBox.classList.add('is-error');
                 }
                 return;
@@ -610,9 +612,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 name: nameValue,
                 email: emailValue,
                 message: messageValue,
-                sentAt: new Date().toLocaleString('uk-UA')
+                sentAt: new Date().toLocaleString(FoodMapI18n.locale)
             };
-            console.log('Надіслані дані контактної форми FoodMap:', formData);
+            console.log(FMt("Надіслані дані контактної форми FoodMap:"), formData);
 
             localStorage.setItem(STORAGE_KEYS.userName, nameValue);
             appendDynamicNote();
@@ -620,7 +622,7 @@ document.addEventListener('DOMContentLoaded', () => {
             form.reset();
 
             if (summaryBox) {
-                summaryBox.textContent = 'Форма успішно надіслана!';
+                summaryBox.textContent = FMt("Форма успішно надіслана!");
                 summaryBox.classList.add('is-success');
             }
 
@@ -629,14 +631,14 @@ document.addEventListener('DOMContentLoaded', () => {
                 resultBox.innerHTML = '';
 
                 const title = document.createElement('p');
-                title.innerHTML = '<strong>Форма успішно надіслана!</strong>';
+                const strong = document.createElement('strong'); strong.textContent=FMt("Форма успішно надіслана!"); title.append(strong);
 
                 const details = document.createElement('p');
-                details.textContent = `Відправник: ${formData.name} (${formData.email}) — «${formData.message}»`;
+                details.textContent = FMt('Відправник: {name} ({email}) — «{message}»',formData);
 
                 resultBox.append(title, details);
             }
-            showToast('Повідомлення успішно надіслано!');
+            showToast(FMt("Повідомлення успішно надіслано!"));
         });
     }
 

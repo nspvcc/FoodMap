@@ -84,7 +84,7 @@ footer p {
     padding: var(--space-4) var(--space-2);
     border-radius: var(--radius);
     background-color: #E5E7EB;
-    background-image: url('../images/background.jpg');
+    background-image: url('../images/background.webp');
     background-size: cover;
     background-position: center;
 }

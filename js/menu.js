@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', function () {
     function setOpen(isOpen) {
         nav.classList.toggle('is-open', isOpen);
         toggle.setAttribute('aria-expanded', String(isOpen));
-        toggle.setAttribute('aria-label', isOpen ? 'Закрити меню' : 'Відкрити меню');
+        toggle.setAttribute('aria-label', isOpen ? FMt("Закрити меню") : FMt("Відкрити меню"));
     }
 
     toggle.addEventListener('click', function () {

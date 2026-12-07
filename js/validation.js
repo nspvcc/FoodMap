@@ -9,22 +9,22 @@ document.addEventListener('DOMContentLoaded', function () {
         var v = field.validity;
 
         if (v.valueMissing) {
-            return 'Заповніть це поле.';
+            return FMt("Заповніть це поле.");
         }
         if (v.typeMismatch && field.type === 'email') {
-            return 'Введіть email у форматі name@example.com.';
+            return FMt("Введіть email у форматі name@example.com.");
         }
         if (v.tooShort) {
-            return 'Мінімум символів: ' + field.getAttribute('minlength') + '.';
+            return FMt('Мінімум символів: {min}.',{min:field.getAttribute('minlength')});
         }
         if (v.rangeUnderflow || v.rangeOverflow) {
-            return 'Введіть число від ' + field.min + ' до ' + field.max + '.';
+            return FMt('Введіть число від {min} до {max}.',{min:field.min,max:field.max});
         }
         if (v.stepMismatch) {
-            return 'Некоректне значення: крок — ' + field.step + '.';
+            return FMt('Некоректне значення: крок — {step}.',{step:field.step});
         }
         if (v.patternMismatch) {
-            return field.title || 'Значення має неправильний формат.';
+            return field.title || FMt("Значення має неправильний формат.");
         }
         return field.validationMessage;
     }
@@ -117,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
             });
 
             if (summary) {
-                summary.textContent = 'Перевірте форму: деякі поля заповнені неправильно.';
+                summary.textContent = FMt("Перевірте форму: деякі поля заповнені неправильно.");
             }
 
             var firstInvalid = form.querySelector(':invalid');

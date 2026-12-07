@@ -6,11 +6,11 @@
     const district = Object.hasOwn(districts,params.get('location')) ? params.get('location') : 'any';
     document.getElementById('catalog-dish').value=params.get('dish') || '';
     const districtSelect=document.getElementById('catalog-district');
-    for(const [id,label] of Object.entries(districts)) districtSelect.add(new Option(label,id));
+    for(const [id,label] of Object.entries(districts)) districtSelect.add(new Option(FMt(label),id));
     districtSelect.value=district;
     let category = Object.hasOwn(FoodMap.categories, params.get('category')) ? params.get('category') : 'all';
     const categorySelect = document.getElementById('dish-category-filter');
-    for (const [id,item] of Object.entries(FoodMap.categories)) categorySelect.add(new Option(item.label,id));
+    for (const [id,item] of Object.entries(FoodMap.categories)) categorySelect.add(new Option(FMt(item.label),id));
     categorySelect.value = category;
     const form = document.getElementById('filters-form');
     const min = document.getElementById('min-price-filter');
@@ -27,7 +27,7 @@
         pill.remove(); return false;
     });
     let cuisine = 'all';
-    let applied = { min: 0, max: 500, ratingMin: 1, ratingMax: 5 };
+    let applied = { min: 0, max: 1000, ratingMin: 1, ratingMax: 5 };
     // Картки використовують те саме меню, що й детальна сторінка.
     const template = document.getElementById('restaurant-card-template').content.querySelector('.restaurant-card');
     const cards = Object.entries(catalog).map(([id, item]) => {
@@ -36,23 +36,23 @@
         card.dataset.cuisine = cuisineKey(item);
         card.dataset.rating = FoodMap.getRating(id, item).value;
         const image = card.querySelector('img');
-        image.src = item.img; image.alt = `Ілюстративне фото страви — ${item.name}`;
-        card.querySelector('.card-badge-tag').textContent = item.cuisine;
+        image.src = item.img; image.alt = FMt('Ілюстративне фото страви — {name}',{name:FMt(item.name)});
+        card.querySelector('.card-badge-tag').textContent = FMt(item.cuisine);
         const badge = card.querySelector('.card-badge-rating');
         badge.lastChild.textContent = ` ${FoodMap.getRating(id, item).value.toFixed(1)}`;
         const link = card.querySelector('h3 a');
-        link.textContent = item.name; link.href = `restaurant.html?id=${encodeURIComponent(id)}`;
-        card.querySelector('.meta').textContent = item.cuisine;
-        card.querySelector('.card-address').lastChild.textContent = ` ${item.address}`;
+        link.textContent = FMt(item.name); link.href = `restaurant.html?id=${encodeURIComponent(id)}`;
+        card.querySelector('.meta').textContent = FMt(item.cuisine);
+        card.querySelector('.card-address').lastChild.textContent = ` ${FMt(item.address)}`;
         const fav = card.querySelector('.fav-btn');
-        fav.dataset.favId = id; fav.setAttribute('aria-label', `Обране: ${item.name}`);
+        fav.dataset.favId = id; fav.setAttribute('aria-label', FMt('Обране: {name}',{name:FMt(item.name)}));
         card.querySelector('.quick-view-btn').dataset.qvId = id;
         return { id, item, card };
     });
     list.replaceChildren(...cards.map(entry => entry.card));
     const empty = document.createElement('p');
     empty.className = 'empty-results-msg'; empty.hidden = true;
-    empty.textContent = 'За заданими умовами закладів не знайдено. Змініть запит або фільтри.';
+    empty.textContent = FMt("За заданими умовами закладів не знайдено. Змініть запит або фільтри.");
     list.append(empty);
 
     function syncRange(changed) {
@@ -85,20 +85,20 @@
             const priceLine = card.querySelector('.dish-price');
             priceLine.replaceChildren();
             const label = document.createElement('p');
-            const liveDish = query && !normalize(item.name).includes(query);
+            const liveDish = query && !FoodMap.nameMatches(item.name,query);
             const specific = queries.length > 0 || liveDish;
-            label.textContent = specific ? 'Ціна шуканих страв:' : 'Страви в межах бюджету:';
+            label.textContent = specific ? FMt("Ціна шуканих страв:") : FMt("Страви в межах бюджету:");
             const chips = document.createElement('div'); chips.className = 'dish-chips';
             for (const [name, price] of (specific ? matches : matches.slice().sort((a,b)=>a[1]-b[1]).slice(0,3))) {
                 const chip = document.createElement('span'); chip.className = 'dish-chip';
-                const amount = document.createElement('strong'); amount.textContent = `${price} грн`;
-                chip.append(`${name} · `, amount); chips.append(chip);
+                const amount = document.createElement('strong'); amount.textContent = FMt('{price} грн',{price});
+                chip.append(`${FMt(name)} · `, amount); chips.append(chip);
             }
             priceLine.append(label, chips);
-            if (!specific && matches.length > 3) { const more=document.createElement("small"); more.textContent=`Ще ${matches.length-3} позицій — у меню`; priceLine.append(more); }
-            const photo = !specific && category === "all" ? null : FoodMap.dishPhoto(matches[0][0]);
+            if (!specific && matches.length > 3) { const more=document.createElement("small"); more.textContent=FMt('Ще {count} позицій — у меню',{count:matches.length-3}); priceLine.append(more); }
+            const photo = !specific && category === "all" ? null : FoodMap.dishPhoto(matches[0][0], id);
             card.querySelector("img").src=photo || item.img;
-            card.querySelector("img").alt=photo ? `Ілюстрація: ${matches[0][0]}` : `Ілюстрація страви — ${item.name}`;
+            card.querySelector("img").alt=photo ? FMt('Ілюстрація: {name}',{name:FMt(matches[0][0])}) : FMt('Ілюстрація страви — {name}',{name:FMt(item.name)});
             visible.push(entry);
         }
         if (sort.value === 'rating-desc') visible.sort((a,b) => b.rating-a.rating);
@@ -106,7 +106,15 @@
         if (sort.value === 'price-desc') visible.sort((a,b) => b.price-a.price);
         for (const {card} of visible) list.append(card);
         empty.hidden = visible.length !== 0; list.append(empty);
-        document.getElementById('search-summary').textContent = `${queries.length ? 'Шукані страви: '+queries.join(', ')+'.' : 'Усі страви.'} ${query ? 'Миттєвий пошук: '+live.value.trim()+'. ' : ''}${category !== 'all' ? 'Категорія: '+FoodMap.categories[category].label+'. ' : ''}${districts[district] || 'Невідомий район'}. Бюджет: ${applied.min}–${applied.max} грн. Рейтинг: ${applied.ratingMin}–${applied.ratingMax}. Знайдено закладів: ${visible.length}.`;
+        document.getElementById('search-summary').textContent = [
+            queries.length ? FMt('Шукані страви: {query}.',{query:params.get('dish') || queries.join(', ')}) : FMt('Усі страви.'),
+            query ? FMt('Миттєвий пошук: {query}.',{query:live.value.trim()}) : '',
+            category !== 'all' ? FMt('Категорія: {category}.',{category:FMt(FoodMap.categories[category].label)}) : '',
+            FMt(districts[district] || 'Невідомий район') + '.',
+            FMt('Бюджет: {min}–{max} грн.',{min:applied.min,max:applied.max}),
+            FMt('Рейтинг: {min}–{max}.',{min:applied.ratingMin,max:applied.ratingMax}),
+            FMt('Знайдено закладів: {count}.',{count:visible.length})
+        ].filter(Boolean).join(' ');
         // Повернення з детальної сторінки зберігає застосовані критерії.
         const state = new URLSearchParams(params);
         state.set('minPrice', applied.min); state.set('maxPrice', applied.max); state.delete('rating'); state.set('ratingMin', applied.ratingMin); state.set('ratingMax', applied.ratingMax);
@@ -117,10 +125,10 @@
     }
     function apply() { syncRange(); applied = { min: +min.value, max: +max.value, ratingMin: +ratingMin.value, ratingMax: +ratingMax.value }; render(); }
     for (const el of [min,max]) el.addEventListener('input', () => syncRange(el));
-    function validateRatings() { ratingMax.setCustomValidity(+ratingMax.value < +ratingMin.value ? 'Максимальний рейтинг має бути не меншим за мінімальний.' : ''); }
+    function validateRatings() { ratingMax.setCustomValidity(+ratingMax.value < +ratingMin.value ? FMt("Максимальний рейтинг має бути не меншим за мінімальний.") : ''); }
     for (const el of [ratingMin,ratingMax]) el.addEventListener('input', validateRatings);
     form.addEventListener('submit', e => { e.preventDefault(); validateRatings(); if (form.reportValidity()) apply(); });
-    form.addEventListener('reset', e => { e.preventDefault(); min.value=0; max.value=500; ratingMin.value=1; ratingMax.value=5; validateRatings(); live.value=''; sort.value='default'; cuisine='all'; category='all'; categorySelect.value='all'; updatePills(); apply(); });
+    form.addEventListener('reset', e => { e.preventDefault(); min.value=0; max.value=1000; ratingMin.value=1; ratingMax.value=5; validateRatings(); live.value=''; sort.value='default'; cuisine='all'; category='all'; categorySelect.value='all'; updatePills(); apply(); });
     function updatePills() { for (const pill of pills) { const active=pill.dataset.filterCuisine===cuisine; pill.classList.toggle('is-active',active); pill.setAttribute('aria-pressed',String(active)); } }
     for (const pill of pills) pill.addEventListener('click', () => { cuisine=pill.dataset.filterCuisine; updatePills(); render(); });
     categorySelect.addEventListener('change',()=>{category=categorySelect.value;render();});
