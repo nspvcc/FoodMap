@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Про проєкт — FoodMap</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/i18n.js"></script>
     <script src="js/catalog.js"></script>
     <script src="js/menu.js"></script>
 </head>
@@ -27,6 +28,10 @@
             </ul>
         </nav>
         <div class="header-actions">
+            <div class="language-switch" role="group" aria-label="Мова інтерфейсу">
+                <button type="button" data-language="uk" lang="uk" aria-label="Українська мова" aria-pressed="true">UA</button>
+                <button type="button" data-language="en" lang="en" aria-label="Англійська мова" aria-pressed="false">EN</button>
+            </div>
             <button type="button" id="theme-toggle" class="theme-toggle-btn" aria-pressed="false"><svg class="icon icon-theme" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg><span>Темна тема</span></button>
         </div>
     </header>
@@ -88,7 +93,6 @@
                     <li><a href="search.html">Пошук закладів</a></li>
                     <li><a href="about.html">Про проєкт</a></li>
                     <li><a href="contacts.html">Контакти</a></li>
-                    <li><a href="login.html">Вхід адміністратора</a></li>
                 </ul>
             </div>
             <div class="footer-col">
@@ -97,12 +101,21 @@
                 <p>Локація: Київ, Україна</p>
                 <p>Команда: Малащенко Я. А., Петрашевич А. О.</p>
             </div>
+            <div class="footer-col footer-admin">
+                <h3>Адміністрування</h3>
+                <a class="footer-admin-link" href="login.html">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-5"/></svg>
+                    <span>Вхід адміністратора</span><span class="footer-admin-arrow" aria-hidden="true">↗</span>
+                </a>
+                <p class="footer-admin-note">Лише для адміністраторів сервісу</p>
+            </div>
         </div>
         <div class="footer-bottom">
             <p>&copy; 2026 FoodMap. Усі права захищено.</p>
         </div>
     </footer>
 
+    <script>FoodMapI18n.init();</script>
     <script src="./js/main.js"></script>
 </body>
 </html>
