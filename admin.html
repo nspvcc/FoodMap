@@ -43,7 +43,7 @@
         </div>
 
         <section class="admin-section">
-            <h2>Додати новий заклад</h2>
+            <h2 id="restaurant-form-title">Додати новий заклад</h2>
             <form id="add-restaurant" class="admin-form needs-validation">
                 <p class="form-summary" role="alert"></p>
 
@@ -65,10 +65,18 @@
                 <div class="form-group"><label for="rest-website">Офіційний сайт або меню (HTTPS)</label><input type="url" id="rest-website" name="rest-website" placeholder="https://..." required></div>
                 <div class="form-group"><label for="rest-district">Район</label><select id="rest-district" required><option value="" selected disabled>Оберіть район</option></select></div>
                 <div class="form-group"><label for="rest-cuisine">Кухня</label><select id="rest-cuisine"><option value="Українська кухня">Українська кухня</option><option value="Домашня кухня">Домашня кухня</option><option value="Морепродукти">Морепродукти</option><option value="Італійська кухня">Італійська кухня</option><option value="Грузинська кухня">Грузинська кухня</option><option value="Азійська кухня">Азійська кухня</option><option value="Фастфуд">Фастфуд</option><option value="Сніданки та десерти">Сніданки та десерти</option><option value="Здорова кухня">Здорова кухня</option></select></div>
-                <button type="submit">Додати заклад</button>
+                <div class="form-group"><label for="rest-description">Опис закладу</label><textarea id="rest-description" maxlength="1000"></textarea></div>
+                <div class="form-group"><label for="rest-hours">Години роботи</label><input id="rest-hours" maxlength="120" placeholder="09:00–22:00"></div>
+                <div class="form-group"><label for="rest-image">Обкладинка (файл із папки images)</label><input id="rest-image" maxlength="200" placeholder="images/hero-foodmap.webp"></div>
+                <button id="rest-submit" type="submit">Додати заклад</button>
+                <button id="rest-cancel" type="button" hidden>Скасувати редагування</button>
             </form>
         </section>
 
+        <section class="admin-section">
+            <h2>Керування закладами</h2>
+            <div class="table-wrapper"><table><thead><tr><th scope="col">Заклад</th><th scope="col">Адреса</th><th scope="col">Статус</th><th scope="col">Дія</th></tr></thead><tbody id="admin-restaurants"></tbody></table></div>
+        </section>
         <section class="admin-section">
             <h2>Керування стравами (Меню)</h2>
             <form id="add-dish" class="admin-form needs-validation">
